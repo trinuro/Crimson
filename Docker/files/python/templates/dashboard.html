@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - User Management{% endblock %}
+
+{% block content %}
+<div class="dashboard-container" style="max-width: 1000px; margin: 40px auto;">
+    <div class="dashboard-header" style="display: flex; justify-content: space-between; align-items: center; padding-bottom: 18px; border-bottom: 1px solid #e8eaf6;">
+        <div>
+            <h1 style="font-size: 28px; color: #2f3e65; margin-bottom: 6px;">Crimson Extension Center</h1>
+        </div>
+        <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+            <a href="/change-password" style="text-decoration: none;"><button style="background: #3b82f6; border: none; color: white; padding: 10px 16px; border-radius: 6px;">Change Password</button></a>
+            <a href="/logout" style="text-decoration: none;"><button class="logout-btn" style="background: #e8534a; border: none; color: white; padding: 10px 16px; border-radius: 6px;">Logout</button></a>
+        </div>
+    </div>
+
+    <div style="margin-top: 28px; display: grid; grid-template-columns: 1fr 1fr; gap: 16px;"> 
+        <div style="background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 20px; box-shadow: 0 8px 18px rgba(19, 23, 36, 0.06);">
+            <h2 style="font-size: 18px; color: #323f58; margin-bottom: 10px;">Extension Build</h2>
+            <p style="color: #5d688c; margin-bottom: 16px;">Generate the PHP extension artifact in the image.</p>
+            <div style="margin-bottom: 12px;">
+                <label style="display: flex; align-items: center; color: #5d688c; cursor: pointer;">
+                    <input type="checkbox" id="modifyFileGetContents" style="margin-right: 8px; cursor: pointer;">
+                    Modify file_get_contents
+                </label>
+            </div>
+            <div style="margin-bottom: 12px; display: flex; align-items: center; gap: 8px;">
+                <label style="display: flex; align-items: center; color: #5d688c; cursor: pointer;">
+                    <input type="checkbox" id="modifyCustom" style="margin-right: 8px; cursor: pointer;">
+                    Modify
+                </label>
+                <input type="text" id="customFunctionName" value="file_get_contents" style="padding: 6px 10px; border: 1px solid #d1d5db; border-radius: 4px; font-size: 14px; width: 150px;" />
+            </div>
+            <button id="generateBtn" onclick="generateExtension()" style="background: #10b981; border: none; color: white; border-radius: 6px; padding: 10px 14px; cursor: pointer;">Generate Extension</button>
+        </div>
+
+        <div style="background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 20px; box-shadow: 0 8px 18px rgba(19, 23, 36, 0.06);">
+            <h2 style="font-size: 18px; color: #323f58; margin-bottom: 10px;">Extension Download</h2>
+            <p style="color: #5d688c; margin-bottom: 16px;">Download the compiled extension binary.</p>
+            <a href="/download-extension" style="text-decoration: none;"><button style="background: #f59e0b; border: none; color: white; border-radius: 6px; padding: 10px 14px;">Download Extension</button></a>
+        </div>
+    </div>
+
+    <!-- Terminal Output Section -->
+    <div style="margin-top: 28px; background: #1e1e1e; border-radius: 10px; border: 1px solid #333; padding: 16px; box-shadow: 0 8px 18px rgba(0, 0, 0, 0.15);">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+            <h3 style="color: #00ff00; font-family: 'Courier New', monospace; font-size: 14px; margin: 0;">Build Output</h3>
+            <button onclick="clearTerminal()" style="background: #444; border: 1px solid #666; color: #aaa; padding: 4px 12px; border-radius: 4px; cursor: pointer; font-size: 12px;">Clear</button>
+        </div>
+        <div id="terminal" style="background: #0d0d0d; border: 1px solid #333; border-radius: 6px; padding: 12px; height: 300px; overflow-y: auto; font-family: 'Courier New', monospace; font-size: 12px; color: #00ff00; white-space: pre-wrap; word-wrap: break-word; line-height: 1.4;">
+            <span style="color: #888;">Terminal output will appear here...</span>
+        </div>
+    </div>
+</div>
+
+<script>
+async function generateExtension() {
+    const btn = document.getElementById('generateBtn');
+    const terminal = document.getElementById('terminal');
+    const modifyFileGetContents = document.getElementById('modifyFileGetContents');
+    const modifyCustom = document.getElementById('modifyCustom');
+    const customFunctionName = document.getElementById('customFunctionName');
+    
+    // Check if both checkboxes are selected
+    if (modifyFileGetContents.checked && modifyCustom.checked) {
+        alert('Error: Please select only one modification option.');
+        return;
+    }
+    
+    btn.disabled = true;
+    btn.style.opacity = '0.6';
+    terminal.innerHTML = '<span style="color: #888;">Building extension...</span>\n';
+    
+    try {
+        let url = '/generate-extension';
+        
+        if (modifyFileGetContents.checked || modifyCustom.checked) {
+            url += '?modify_functions=true';
+            if (modifyCustom.checked) {
+                url += '&target_function=' + encodeURIComponent(customFunctionName.value);
+            } else if (modifyFileGetContents.checked) {
+                url += '&target_function=file_get_contents';
+            }
+        }
+        
+        const response = await fetch(url, { method: 'GET' });
+        const data = await response.json();
+        
+        if (data.status === 'success') {
+            terminal.innerHTML = '<span style="color: #00ff00;">' + data.output.replace(/</g, '&lt;').replace(/>/g, '&gt;') + '</span>';
+        } else {
+            terminal.innerHTML = '<span style="color: #ff6b6b;">Error: ' + data.output.replace(/</g, '&lt;').replace(/>/g, '&gt;') + '</span>';
+        }
+    } catch (error) {
+        terminal.innerHTML = '<span style="color: #ff6b6b;">Request failed: ' + error.message + '</span>';
+    } finally {
+        btn.disabled = false;
+        btn.style.opacity = '1';
+    }
+}
+
+function clearTerminal() {
+    document.getElementById('terminal').innerHTML = '<span style="color: #888;">Terminal cleared.</span>';
+}
+</script>
+{% endblock %}

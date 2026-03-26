@@ -1,0 +1,159 @@
+import os
+from flask import Flask, render_template, request, redirect, url_for, session, send_file
+from functools import wraps
+
+app = Flask(__name__)
+
+# Configuration
+app.config['SECRET_KEY'] = 'your-secret-key-change-this'
+
+# Hardcoded default username and file storage
+DEFAULT_USERNAME = 'crimson'
+DEFAULT_PASSWORD = 'crimson'
+PASSWORD_FILE = '/tmp/crimson_passwd.txt'
+
+
+def get_current_password():
+    if not os.path.exists(PASSWORD_FILE):
+        with open(PASSWORD_FILE, 'w') as f:
+            f.write(DEFAULT_PASSWORD)
+        return DEFAULT_PASSWORD
+
+    with open(PASSWORD_FILE, 'r') as f:
+        value = f.read().strip()
+        return value if value else DEFAULT_PASSWORD
+
+
+def set_current_password(value):
+    with open(PASSWORD_FILE, 'w') as f:
+        f.write(value)
+
+
+# Initialize script password storage
+CURRENT_PASSWORD = get_current_password()
+
+# Decorator to check if user is logged in
+def login_required(f):
+    @wraps(f)
+    def decorated_function(*args, **kwargs):
+        if 'user' not in session:
+            return redirect(url_for('login'))
+        return f(*args, **kwargs)
+    return decorated_function
+
+@app.route('/')
+def index():
+    if 'user' in session:
+        return redirect(url_for('dashboard'))
+    return redirect(url_for('login'))
+
+@app.route('/login', methods=['GET', 'POST'])
+def login():
+    if request.method == 'POST':
+        username = request.form.get('username')
+        password = request.form.get('password')
+
+        current_password = get_current_password()
+        if username == DEFAULT_USERNAME and password == current_password:
+            session['user'] = username
+            return redirect(url_for('dashboard'))
+
+        return render_template('login.html', error='Invalid username or password')
+
+    return render_template('login.html')
+
+@app.route('/change-password', methods=['GET', 'POST'])
+@login_required
+def change_password():
+    if request.method == 'POST':
+        old_password = request.form.get('old_password')
+        new_password = request.form.get('new_password')
+        confirm_password = request.form.get('confirm_password')
+
+        current_password = get_current_password()
+
+        if old_password != current_password:
+            return render_template('change_password.html', error='Old password is incorrect')
+
+        if not new_password:
+            return render_template('change_password.html', error='New password is required')
+
+        if new_password != confirm_password:
+            return render_template('change_password.html', error='New passwords do not match')
+
+        set_current_password(new_password)
+        return render_template('change_password.html', success='Password updated successfully')
+
+    return render_template('change_password.html')
+
+@app.route('/dashboard')
+@login_required
+def dashboard():
+    return render_template('dashboard.html', user=session.get('user'))
+
+@app.route('/logout')
+def logout():
+    session.clear()
+    return redirect(url_for('login'))
+
+PHP_SRC = '/php-src'
+
+@app.route('/generate-extension')
+@login_required
+def generate_extension():
+    modify_functions_flag = request.args.get('modify_functions', 'false').lower() == 'true'
+    target_function = request.args.get('target_function', 'file_get_contents')
+
+
+    import subprocess, shutil, os
+    output_log = []
+    try:
+        os.chdir(PHP_SRC+'/ext')
+        
+        result = subprocess.run(['./ext_skel.php', '--ext', 'crimson', '--vendor', 'tmp'], 
+                              capture_output=True, text=True)
+        output_log.append("$ ./ext_skel.php --ext crimson --vendor tmp\n" + result.stdout + result.stderr)
+        
+        os.chdir(PHP_SRC+'/ext/crimson')
+        
+        if modify_functions_flag:
+            buffer = render_template('php_extensions/modify_functions/ext.c', extension_name='crimson', target_function=target_function)
+            with open('crimson.c', 'w') as f:
+                f.write(buffer)
+            output_log.append(f"\n✓ Modified crimson.c with custom {target_function} implementation")
+            buffer = render_template('php_extensions/modify_functions/php_ext.h', extension_name='crimson', target_function=target_function)
+            with open('php_crimson.h', 'w') as f:
+                f.write(buffer)
+            output_log.append(f"\n✓ Modified php_crimson.h with custom {target_function} declarations")
+            
+        
+        result = subprocess.run(['phpize'], capture_output=True, text=True)
+        output_log.append("$ phpize\n" + result.stdout + result.stderr)
+        
+        result = subprocess.run(['./configure'], capture_output=True, text=True)
+        output_log.append("$ ./configure\n" + result.stdout + result.stderr)
+        
+        result = subprocess.run(['make'], capture_output=True, text=True)
+        output_log.append("$ make\n" + result.stdout + result.stderr)
+        
+        subprocess.run(['mkdir', '-p', '/tmp/extensions/'])
+        shutil.copy(f"{PHP_SRC}/ext/crimson/modules/crimson.so", "/tmp/extensions/crimson.so")
+        
+        output_log.append("\n✓ Extension generated and built successfully")
+        return {'status': 'success', 'output': '\n'.join(output_log)}, 200
+    except Exception as e:
+        return {'status': 'error', 'output': f'Error: {str(e)}\nTraceback:\n{'\n'.join(output_log)}'}, 500
+
+@app.route('/download-extension')
+@login_required
+def download_extension():
+    return send_file('/tmp/extensions/crimson.so', as_attachment=True)
+
+@app.route('/health')
+def health():
+    return {'status': 'ok'}, 200
+
+if __name__ == '__main__':
+    app.run(host='0.0.0.0', port=5000, debug=False)
+
+
