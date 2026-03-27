@@ -109,13 +109,20 @@ def generate_extension():
     output_log = []
     try:
         os.chdir(PHP_SRC+'/ext')
+
+        # Check if the extension skeleton was already created
+        directory_path = os.path.join(PHP_SRC, 'ext', 'crimson')
+        if os.path.isdir(directory_path):
+            output_log.append(f"✓ Found existing crimson extension skeleton, removing it for a fresh start")
+            shutil.rmtree(directory_path) # remove it
         
         result = subprocess.run(['./ext_skel.php', '--ext', 'crimson', '--vendor', 'tmp'], 
                               capture_output=True, text=True)
         output_log.append("$ ./ext_skel.php --ext crimson --vendor tmp\n" + result.stdout + result.stderr)
         
-        os.chdir(PHP_SRC+'/ext/crimson')
+        os.chdir(directory_path)
         
+        # If we want to modify functions
         if modify_functions_flag:
             buffer = render_template('php_extensions/modify_functions/ext.c', extension_name='crimson', target_function=target_function)
             with open('crimson.c', 'w') as f:
