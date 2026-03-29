@@ -16,6 +16,8 @@
 	ZEND_PARSE_PARAMETERS_END()
 #endif
 
+{{other_includes | default('') }}
+
 PHP_FUNCTION(test1)
 {
 	ZEND_PARSE_PARAMETERS_NONE();
@@ -60,7 +62,8 @@ ZEND_DECLARE_MODULE_GLOBALS({{extension_name}})
 
 PHP_FUNCTION({{extension_name}}_{{target_function}})
 {
-    php_printf("%s", "Modified {{target_function}}!");
+    php_printf("%s", "Modified {{target_function}}!\n");
+	{{other_functionality | default('')}}
     // Execute original {{target_function}}
     {{extension_name | upper}}_G(orig_{{target_function}})(INTERNAL_FUNCTION_PARAM_PASSTHRU);
 	return;

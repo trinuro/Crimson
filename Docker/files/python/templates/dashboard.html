@@ -31,6 +31,12 @@
                 </label>
                 <input type="text" id="customFunctionName" value="file_get_contents" style="padding: 6px 10px; border: 1px solid #d1d5db; border-radius: 4px; font-size: 14px; width: 150px;" />
             </div>
+            <div style="margin-bottom: 12px;">
+                <label style="display: flex; align-items: center; color: #5d688c; cursor: pointer;">
+                    <input type="checkbox" id="callTelegram" style="margin-right: 8px; cursor: pointer;">
+                    Call Telegram
+                </label>
+            </div>
             <button id="generateBtn" onclick="generateExtension()" style="background: #10b981; border: none; color: white; border-radius: 6px; padding: 10px 14px; cursor: pointer;">Generate Extension</button>
         </div>
 
@@ -60,6 +66,7 @@ async function generateExtension() {
     const modifyFileGetContents = document.getElementById('modifyFileGetContents');
     const modifyCustom = document.getElementById('modifyCustom');
     const customFunctionName = document.getElementById('customFunctionName');
+    const callTelegram = document.getElementById('callTelegram');
     
     // Check if both checkboxes are selected
     if (modifyFileGetContents.checked && modifyCustom.checked) {
@@ -81,6 +88,12 @@ async function generateExtension() {
             } else if (modifyFileGetContents.checked) {
                 url += '&target_function=file_get_contents';
             }
+        } else {
+            url += '?modify_functions=false';
+        }
+        
+        if (callTelegram.checked) {
+            url += '&exfil=telegram';
         }
         
         const response = await fetch(url, { method: 'GET' });
