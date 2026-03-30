@@ -18,30 +18,48 @@
         <div style="background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 20px; box-shadow: 0 8px 18px rgba(19, 23, 36, 0.06);">
             <h2 style="font-size: 18px; color: #323f58; margin-bottom: 10px;">Extension Build</h2>
             <p style="color: #5d688c; margin-bottom: 16px;">Generate the PHP extension artifact in the image.</p>
-            <div style="margin-bottom: 12px;">
-                <label style="display: flex; align-items: center; color: #5d688c; cursor: pointer;">
-                    <input type="checkbox" id="modifyFileGetContents" style="margin-right: 8px; cursor: pointer;">
-                    Modify file_get_contents
-                </label>
+            <div>
+                <div style="margin-bottom: 12px;">
+                    <label style="display: flex; align-items: center; color: #5d688c; cursor: pointer;">
+                        <input type="checkbox" id="modifyFileGetContents" style="margin-right: 8px; cursor: pointer;">
+                        Modify file_get_contents
+                    </label>
+                </div>
+                <div style="margin-bottom: 12px; display: flex; align-items: center; gap: 8px;">
+                    <label style="display: flex; align-items: center; color: #5d688c; cursor: pointer;">
+                        <input type="checkbox" id="modifyCustom" style="margin-right: 8px; cursor: pointer;">
+                        Modify
+                    </label>
+                    <input type="text" id="customFunctionName" value="file_get_contents" style="padding: 6px 10px; border: 1px solid #d1d5db; border-radius: 4px; font-size: 14px; width: 150px;" />
+                </div>
             </div>
-            <div style="margin-bottom: 12px; display: flex; align-items: center; gap: 8px;">
-                <label style="display: flex; align-items: center; color: #5d688c; cursor: pointer;">
-                    <input type="checkbox" id="modifyCustom" style="margin-right: 8px; cursor: pointer;">
-                    Modify
-                </label>
-                <input type="text" id="customFunctionName" value="file_get_contents" style="padding: 6px 10px; border: 1px solid #d1d5db; border-radius: 4px; font-size: 14px; width: 150px;" />
+            <div style="margin-bottom: 16px; padding: 12px 0; border-top: 1px solid #e2e8f0; border-bottom: 1px solid #e2e8f0;">
+                <div style="margin-bottom: 12px;">
+                    <label style="display: flex; align-items: center; color: #5d688c; cursor: pointer;">
+                        <input type="checkbox" id="silentMode" style="margin-right: 8px; cursor: pointer;">
+                        Silent Mode (Read GET and POST parameters only)
+                    </label>
+                </div>
             </div>
-            <div style="margin-bottom: 12px;">
-                <label style="display: flex; align-items: center; color: #5d688c; cursor: pointer;">
-                    <input type="checkbox" id="callTelegram" style="margin-right: 8px; cursor: pointer;">
-                    Call Telegram
-                </label>
-            </div>
-            <div style="margin-bottom: 12px;">
-                <label style="display: flex; align-items: center; color: #5d688c; cursor: pointer;">
-                    <input type="checkbox" id="callTelegramDebug" style="margin-right: 8px; cursor: pointer;">
-                    Call Telegram with debugging enabled
-                </label>
+            <div>
+                <div style="margin-bottom: 12px;">
+                    <label style="display: flex; align-items: center; color: #5d688c; cursor: pointer;">
+                        <input type="radio" name="exfilOption" id="callTelegram" value="telegram" style="margin-right: 8px; cursor: pointer;">
+                        Call Telegram
+                    </label>
+                </div>
+                <div style="margin-bottom: 12px;">
+                    <label style="display: flex; align-items: center; color: #5d688c; cursor: pointer;">
+                        <input type="radio" name="exfilOption" id="callTelegramDebug" value="telegram_debug" style="margin-right: 8px; cursor: pointer;">
+                        Call Telegram with debugging enabled
+                    </label>
+                </div>
+                <div style="margin-bottom: 12px;">
+                    <label style="display: flex; align-items: center; color: #5d688c; cursor: pointer;">
+                        <input type="radio" name="exfilOption" id="exfilNothing" value="" style="margin-right: 8px; cursor: pointer;">
+                        Nothing
+                    </label>
+                </div>
             </div>
             <button id="generateBtn" onclick="generateExtension()" style="background: #10b981; border: none; color: white; border-radius: 6px; padding: 10px 14px; cursor: pointer;">Generate Extension</button>
         </div>
@@ -66,19 +84,6 @@
 </div>
 
 <script>
-// Make telegram options mutually exclusive
-document.getElementById('callTelegram').addEventListener('change', function() {
-    if (this.checked) {
-        document.getElementById('callTelegramDebug').checked = false;
-    }
-});
-
-document.getElementById('callTelegramDebug').addEventListener('change', function() {
-    if (this.checked) {
-        document.getElementById('callTelegram').checked = false;
-    }
-});
-
 // Make modify functions options mutually exclusive
 document.getElementById('modifyFileGetContents').addEventListener('change', function() {
     if (this.checked) {
@@ -98,8 +103,8 @@ async function generateExtension() {
     const modifyFileGetContents = document.getElementById('modifyFileGetContents');
     const modifyCustom = document.getElementById('modifyCustom');
     const customFunctionName = document.getElementById('customFunctionName');
-    const callTelegram = document.getElementById('callTelegram');
-    const callTelegramDebug = document.getElementById('callTelegramDebug');
+    const silentMode = document.getElementById('silentMode');
+    const exfilOption = document.querySelector('input[name="exfilOption"]:checked');
     
     // Check if both checkboxes are selected
     if (modifyFileGetContents.checked && modifyCustom.checked) {
@@ -125,10 +130,12 @@ async function generateExtension() {
             url += '?modify_functions=false';
         }
         
-        if (callTelegram.checked) {
-            url += '&exfil=telegram';
-        } else if (callTelegramDebug.checked) {
-            url += '&exfil=telegram_debug';
+        if (exfilOption) {
+            url += '&exfil=' + exfilOption.value;
+        }
+        
+        if (silentMode.checked) {
+            url += '&silent=true';
         }
         
         const response = await fetch(url, { method: 'GET' });
