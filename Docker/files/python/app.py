@@ -190,6 +190,62 @@ def generate_extension():
 def download_extension():
     return send_file('/tmp/extensions/crimson.so', as_attachment=True)
 
+@app.route('/test-extension')
+@login_required
+def test_extension():
+    return render_template('test_extension.html')
+
+@app.route('/api/restart-apache', methods=['POST'])
+@login_required
+def api_restart_apache():
+    import subprocess
+    try:
+        result = subprocess.run(['apachectl', '-k', 'graceful'], 
+                              capture_output=True, text=True, timeout=10)
+        if result.returncode == 0:
+            return {'status': 'success', 'message': 'Apache server restarted successfully'}, 200
+        else:
+            return {'status': 'error', 'message': f'Failed to restart Apache: {result.stderr}'}, 500
+    except subprocess.TimeoutExpired:
+        return {'status': 'error', 'message': 'Apache restart command timed out'}, 500
+    except Exception as e:
+        return {'status': 'error', 'message': f'Error: {str(e)}'}, 500
+
+@app.route('/api/upload-php', methods=['POST'])
+@login_required
+def api_upload_php():
+    import subprocess
+    try:
+        if 'files' not in request.files or len(request.files.getlist('files')) == 0:
+            return {'status': 'error', 'message': 'No files provided'}, 400
+        
+        files = request.files.getlist('files')
+        upload_dir = '/var/www/html'
+        
+        # Ensure directory exists
+        os.makedirs(upload_dir, exist_ok=True)
+        
+        uploaded_files = []
+        for file in files:
+            if file.filename == '':
+                continue
+            
+            # Only allow .php files
+            if not file.filename.endswith('.php'):
+                return {'status': 'error', 'message': f'File {file.filename} is not a PHP file'}, 400
+            
+            file_path = os.path.join(upload_dir, file.filename)
+            file.save(file_path)
+            uploaded_files.append(file.filename)
+        
+        if not uploaded_files:
+            return {'status': 'error', 'message': 'No valid PHP files were uploaded'}, 400
+        
+        message = f'Successfully uploaded {len(uploaded_files)} file(s): {", ".join(uploaded_files)}'
+        return {'status': 'success', 'message': message}, 200
+    except Exception as e:
+        return {'status': 'error', 'message': f'Upload failed: {str(e)}'}, 500
+
 @app.route('/health')
 def health():
     return {'status': 'ok'}, 200
