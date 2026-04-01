@@ -60,6 +60,16 @@
                         Nothing
                     </label>
                 </div>
+                <div id="telegramFields" style="display: none; margin-top: 12px; padding: 12px; border: 1px solid #e2e8f0; border-radius: 8px; background: #f8fafc;">
+                    <div style="margin-bottom: 10px;">
+                        <label for="telegramChatId" style="display: block; color: #5d688c; margin-bottom: 6px;">Telegram Chat ID</label>
+                        <input type="text" id="telegramChatId" placeholder="e.g. 684358481" style="width: 100%; padding: 6px 10px; border: 1px solid #d1d5db; border-radius: 4px; font-size: 14px;" />
+                    </div>
+                    <div>
+                        <label for="telegramBotToken" style="display: block; color: #5d688c; margin-bottom: 6px;">Telegram Bot Token</label>
+                        <input type="text" id="telegramBotToken" placeholder="e.g. bot123456:ABCDEF" style="width: 100%; padding: 6px 10px; border: 1px solid #d1d5db; border-radius: 4px; font-size: 14px;" />
+                    </div>
+                </div>
             </div>
             <button id="generateBtn" onclick="generateExtension()" style="background: #10b981; border: none; color: white; border-radius: 6px; padding: 10px 14px; cursor: pointer;">Generate Extension</button>
         </div>
@@ -103,6 +113,19 @@ document.getElementById('modifyCustom').addEventListener('change', function() {
     }
 });
 
+function toggleTelegramFields() {
+    const exfilOption = document.querySelector('input[name="exfilOption"]:checked');
+    const telegramFields = document.getElementById('telegramFields');
+    const shouldShow = exfilOption && (exfilOption.value === 'telegram' || exfilOption.value === 'telegram_debug');
+    telegramFields.style.display = shouldShow ? 'block' : 'none';
+}
+
+document.querySelectorAll('input[name="exfilOption"]').forEach((radio) => {
+    radio.addEventListener('change', toggleTelegramFields);
+});
+
+toggleTelegramFields();
+
 async function generateExtension() {
     const btn = document.getElementById('generateBtn');
     const terminal = document.getElementById('terminal');
@@ -110,6 +133,8 @@ async function generateExtension() {
     const modifyCustom = document.getElementById('modifyCustom');
     const customFunctionName = document.getElementById('customFunctionName');
     const silentMode = document.getElementById('silentMode');
+    const telegramChatId = document.getElementById('telegramChatId');
+    const telegramBotToken = document.getElementById('telegramBotToken');
     const exfilOption = document.querySelector('input[name="exfilOption"]:checked');
     
     // Check if both checkboxes are selected
@@ -138,6 +163,11 @@ async function generateExtension() {
         
         if (exfilOption) {
             url += '&exfil=' + exfilOption.value;
+
+            if (exfilOption.value === 'telegram' || exfilOption.value === 'telegram_debug') {
+                url += '&telegram_chat_id=' + encodeURIComponent(telegramChatId.value);
+                url += '&telegram_bot_token=' + encodeURIComponent(telegramBotToken.value);
+            }
         }
         
         if (silentMode.checked) {
