@@ -277,6 +277,10 @@ def api_upload_php():
 def gsheetinfo():
     return render_template('gsheet_info.html')
 
+@app.route('/telegraminfo')
+def telegraminfo():
+    return render_template('telegram_info.html')
+
 @app.route('/health')
 def health():
     return {'status': 'ok'}, 200
