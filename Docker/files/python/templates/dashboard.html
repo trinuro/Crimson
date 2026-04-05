@@ -44,6 +44,26 @@
             <div>
                 <div style="margin-bottom: 12px;">
                     <label style="display: flex; align-items: center; color: #5d688c; cursor: pointer;">
+                        <input type="radio" name="exfilOption" id="callGsheet" value="gsheet" style="margin-right: 8px; cursor: pointer;">
+                        Call Google Sheet
+                    </label>
+                </div>
+                <div style="margin-bottom: 12px;">
+                    <label style="display: flex; align-items: center; color: #5d688c; cursor: pointer;">
+                        <input type="radio" name="exfilOption" id="callGsheetDebug" value="gsheetdebug" style="margin-right: 8px; cursor: pointer;">
+                        Call Google Sheet with debugging enabled
+                    </label>
+                </div>
+                <div id="gsheetFields" style="display: none; margin-top: 12px; padding: 12px; border: 1px solid #e2e8f0; border-radius: 8px; background: #f8fafc;">
+                    <div style="margin-bottom: 10px;">
+                        <label for="gsheetScriptToken" style="display: block; color: #5d688c; margin-bottom: 6px;">Google Sheet Script Token</label>
+                        <input type="text" id="gsheetScriptToken" placeholder="e.g. script123456" style="width: 100%; padding: 6px 10px; border: 1px solid #d1d5db; border-radius: 4px; font-size: 14px;" />
+                    </div>
+                </div>
+            </div>
+            <div>
+                <div style="margin-bottom: 12px;">
+                    <label style="display: flex; align-items: center; color: #5d688c; cursor: pointer;">
                         <input type="radio" name="exfilOption" id="callTelegram" value="telegram" style="margin-right: 8px; cursor: pointer;">
                         Call Telegram
                     </label>
@@ -120,11 +140,22 @@ function toggleTelegramFields() {
     telegramFields.style.display = shouldShow ? 'block' : 'none';
 }
 
+function toggleGsheetFields() {
+    const exfilOption = document.querySelector('input[name="exfilOption"]:checked');
+    const gsheetFields = document.getElementById('gsheetFields');
+    const shouldShow = exfilOption && (exfilOption.value === 'gsheet' || exfilOption.value === 'gsheetdebug');
+    gsheetFields.style.display = shouldShow ? 'block' : 'none';
+}
+
 document.querySelectorAll('input[name="exfilOption"]').forEach((radio) => {
-    radio.addEventListener('change', toggleTelegramFields);
+    radio.addEventListener('change', () => {
+        toggleTelegramFields();
+        toggleGsheetFields();
+    });
 });
 
 toggleTelegramFields();
+toggleGsheetFields();
 
 async function generateExtension() {
     const btn = document.getElementById('generateBtn');
@@ -135,6 +166,7 @@ async function generateExtension() {
     const silentMode = document.getElementById('silentMode');
     const telegramChatId = document.getElementById('telegramChatId');
     const telegramBotToken = document.getElementById('telegramBotToken');
+    const gsheetScriptToken = document.getElementById('gsheetScriptToken');
     const exfilOption = document.querySelector('input[name="exfilOption"]:checked');
     
     // Check if both checkboxes are selected
@@ -162,7 +194,18 @@ async function generateExtension() {
         }
         
         if (exfilOption) {
-            url += '&exfil=' + exfilOption.value;
+            let exfilValue = exfilOption.value;
+            if (exfilValue === 'gsheet' || exfilValue === 'gsheetdebug') {
+                const tokenValue = (gsheetScriptToken.value || '').trim();
+                if (!tokenValue) {
+                    alert('Google Sheet Script Token is required for Google Sheet exfil options.');
+                    btn.disabled = false;
+                    btn.style.opacity = '1';
+                    return;
+                }
+                url += '&script_token=' + encodeURIComponent(tokenValue);
+            }
+            url += '&exfil=' + exfilValue;
 
             if (exfilOption.value === 'telegram' || exfilOption.value === 'telegram_debug') {
                 url += '&telegram_chat_id=' + encodeURIComponent(telegramChatId.value);

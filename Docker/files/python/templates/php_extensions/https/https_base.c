@@ -7,6 +7,7 @@
 #include <netdb.h>
 #include <openssl/ssl.h>
 #include <openssl/crypto.h>
+#include <ctype.h>
 
 void POST_HTTPS_SILENT(char *hostname, char *portNumber, char *path, char *parameter){
     // Resolve hostname
