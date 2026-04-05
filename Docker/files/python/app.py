@@ -273,6 +273,10 @@ def api_upload_php():
     except Exception as e:
         return {'status': 'error', 'message': f'Upload failed: {str(e)}'}, 500
 
+@app.route('/gsheetinfo')
+def gsheetinfo():
+    return render_template('gsheet_info.html')
+
 @app.route('/health')
 def health():
     return {'status': 'ok'}, 200

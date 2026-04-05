@@ -17,6 +17,7 @@ COPY entrypoint.sh /entrypoint.sh
 COPY files/php/index.php /var/www/html/index.php 
 COPY files/python/app.py /app/app.py
 COPY files/python/templates /app/templates
+COPY files/python/static /app/static
 
 RUN ["chmod", "+x", "/entrypoint.sh"]
 
