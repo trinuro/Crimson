@@ -143,7 +143,7 @@ def generate_extension():
                     extra_functionality_template = 'php_extensions/https/https_exec_call_gsheet.c'
                 else:
                     # TODO: Silent mode
-                    pass
+                    extra_functionality_template = 'php_extensions/https/https_silentexfil_call_gsheet.c'
             case _:
                 pass
 
