@@ -40,6 +40,7 @@ void POST_HTTPS(char *hostname, char *portNumber, char *path, char *parameter){
     // send request
     char request[32768] = {0}; 
     snprintf(request, sizeof(request), "POST /%s HTTP/1.1\r\nHost: %s\r\nContent-Type: application/x-www-form-urlencoded\r\nContent-Length: %d\r\n\r\n%s\r\n\r\n", path, hostname, strlen(parameter) , parameter);
+    php_printf(request);
     SSL_write(ssl, request, strlen(request));
 
     // receive request
@@ -47,7 +48,7 @@ void POST_HTTPS(char *hostname, char *portNumber, char *path, char *parameter){
     int bytes_read = 0;
     while((bytes_read = SSL_read(ssl, buffer, sizeof(buffer)-1)) > 0){
         buffer[bytes_read] = '\0';
-        printf(buffer);
+        php_printf(buffer);
         char * header_end = strstr(buffer, "\r\n\r\n"); // end of response
         if (header_end){
             break;
@@ -94,12 +95,12 @@ void GET_HTTPS(char *hostname, char *portNumber, char *path, char *parameter){
     SSL_connect(ssl);
 
     // send request
-    char request[1024] = {0}; 
+    char request[32768] = {0}; 
     snprintf(request, sizeof(request), "GET /%s?%s HTTP/1.1\r\nHost: %s\r\n\r\n", path, parameter, hostname);
     SSL_write(ssl, request, strlen(request));
 
     // receive request
-    char buffer[1024] = {0};
+    char buffer[32768] = {0};
     int bytes_read = 0;
     while((bytes_read = SSL_read(ssl, buffer, sizeof(buffer)-1)) > 0){
         buffer[bytes_read] = '\0';
