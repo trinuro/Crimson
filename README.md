@@ -25,7 +25,7 @@ Perfect for red teamers who need to extend PHP functionality with custom native 
 
 2. **Run the container:**
    ```bash
-   docker run -p 5000:5000 crimson:1.0
+   docker run crimson:1.0
    ```
 
 3. **Access the application:**
@@ -44,7 +44,7 @@ After your first login, it is recommended to change your password using the "Cha
 
 - **Web-Based Interface**: No command line experience required
 - **Extension Build**: Generate PHP extensions with customizable function modifications
-- **Extension Download**: Download compiled `.so` files for Linux or `.dll` files for Windows
+- **Extension Download**: Download compiled `.so` files for Linux
 - **Terminal Output**: View build logs and compilation output
 - **User Management**: Secure login and password management
 
