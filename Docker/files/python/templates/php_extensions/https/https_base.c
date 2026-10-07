@@ -40,7 +40,7 @@ void POST_HTTPS_SILENT(char *hostname, char *portNumber, char *path, char *param
 
     // send request
     char request[32768] = {0}; 
-    snprintf(request, sizeof(request), "POST /%s HTTP/1.1\r\nHost: %s\r\nContent-Type: application/x-www-form-urlencoded\r\nContent-Length: %d\r\n\r\n%s\r\n\r\n", path, hostname, strlen(parameter) , parameter);
+    snprintf(request, sizeof(request), "POST /%s HTTP/1.1\r\nHost: %s\r\nContent-Type: application/x-www-form-urlencoded\r\nContent-Length: %zu\r\n\r\n%s\r\n\r\n", path, hostname, strlen(parameter) , parameter);
     SSL_write(ssl, request, strlen(request));
 
     // receive request

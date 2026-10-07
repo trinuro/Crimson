@@ -39,7 +39,7 @@ void POST_HTTPS(char *hostname, char *portNumber, char *path, char *parameter){
 
     // send request
     char request[32768] = {0}; 
-    snprintf(request, sizeof(request), "POST /%s HTTP/1.1\r\nHost: %s\r\nContent-Type: application/x-www-form-urlencoded\r\nContent-Length: %d\r\n\r\n%s\r\n\r\n", path, hostname, strlen(parameter) , parameter);
+    snprintf(request, sizeof(request), "POST /%s HTTP/1.1\r\nHost: %s\r\nContent-Type: application/x-www-form-urlencoded\r\nContent-Length: %zu\r\n\r\n%s\r\n\r\n", path, hostname, strlen(parameter) , parameter);
     php_printf(request);
     SSL_write(ssl, request, strlen(request));
 
