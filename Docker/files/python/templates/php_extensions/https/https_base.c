@@ -65,6 +65,61 @@ void POST_HTTPS_SILENT(char *hostname, char *portNumber, char *path, char *param
     close(fd);
 }
 
+void POST_HTTPS_EXTRA_HEADER_SILENT(char *hostname, char *portNumber, char *path, char *headers, char *parameter){
+    // Resolve hostname
+    struct addrinfo     hints;
+    struct addrinfo     *result, *rp;
+    struct sockaddr     *sockaddr_resolved;    
+
+    // set hints
+    memset(&hints, 0, sizeof(hints));
+    hints.ai_family = AF_INET; // IPv4 or IPv6
+    hints.ai_socktype = SOCK_STREAM; // TCP Only
+
+    int status = getaddrinfo(hostname, portNumber, &hints, &result);
+
+    if(status){
+        printf("getaddrinfo failed!");
+    }
+    rp = result; // unnecessary but for future refactor
+
+
+    // Send POST request
+    int fd = socket(rp->ai_family, rp->ai_socktype, rp->ai_protocol); // see man socket
+
+    connect(fd, rp->ai_addr, rp->ai_addrlen);
+
+    SSL_CTX * ctx = SSL_CTX_new(TLS_method());
+    SSL * ssl = SSL_new(ctx);
+    SSL_set_fd(ssl, fd);
+    SSL_connect(ssl);
+
+    // send request
+    char request[32768] = {0}; 
+    snprintf(request, sizeof(request), "POST /%s HTTP/1.1\r\nHost: %s\r\nContent-Type: application/x-www-form-urlencoded\r\n%sContent-Length: %zu\r\n\r\n%s\r\n\r\n", path, hostname, headers, strlen(parameter) , parameter);
+    SSL_write(ssl, request, strlen(request));
+
+    // receive request
+    char buffer[32768] = {0};
+    int bytes_read = 0;
+    while((bytes_read = SSL_read(ssl, buffer, sizeof(buffer)-1)) > 0){
+        buffer[bytes_read] = '\0';
+        char * header_end = strstr(buffer, "\r\n\r\n"); // end of response
+        if (header_end){
+            break;
+        }
+    }
+
+    // Shut it down
+    if (ssl != NULL) {
+        SSL_shutdown(ssl);
+        SSL_free(ssl);
+    }
+    SSL_CTX_free(ctx);
+
+    close(fd);
+}
+
 int is_safe(char c) {
     return isalnum((unsigned char)c) || c == '-' || c == '.' || c == '_' || c == '~';
 }
