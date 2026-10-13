@@ -12,7 +12,6 @@ DEFAULT_USERNAME = 'crimson'
 DEFAULT_PASSWORD = 'crimson'
 PASSWORD_FILE = '/tmp/crimson_passwd.txt'
 
-
 def get_current_password():
     if not os.path.exists(PASSWORD_FILE):
         with open(PASSWORD_FILE, 'w') as f:
@@ -40,6 +39,18 @@ def login_required(f):
             return redirect(url_for('login'))
         return f(*args, **kwargs)
     return decorated_function
+
+
+# start dns_server 
+from dns_server.dns import dns_blueprint
+
+# protect dns_server's endpoint
+@dns_blueprint.before_request
+@login_required
+def protect_new_app():
+    pass
+
+app.register_blueprint(dns_blueprint, url_prefix='/dns')
 
 @app.route('/')
 def index():

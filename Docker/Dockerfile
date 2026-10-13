@@ -11,13 +11,14 @@ RUN echo "extension=/tmp/extensions/crimson.so" >> /etc/php/8.3/cli/php.ini
 # Create Python virtual environment
 RUN python3 -m venv /opt/venv
 ENV PATH="/opt/venv/bin:$PATH"
-RUN pip install --upgrade pip && pip install flask flask-sqlalchemy
+RUN pip install --upgrade pip && pip install flask flask-sqlalchemy dnslib
 
 COPY entrypoint.sh /entrypoint.sh
 COPY files/php/index.php /var/www/html/index.php 
 COPY files/python/app.py /app/app.py
 COPY files/python/templates /app/templates
 COPY files/python/static /app/static
+COPY files/python/dns_server /app/dns_server
 
 RUN ["chmod", "+x", "/entrypoint.sh"]
 
