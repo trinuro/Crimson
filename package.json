@@ -1,0 +1,26 @@
+{
+  "name": "crimson",
+  "version": "1.0.0",
+  "description": "Crimson Extension Center is a web-based GUI application that enables red teamers to easily create and compile custom PHP extensions without needing to be familiar with C programming or the PHP extension API.",
+  "main": "index.js",
+  "scripts": {},
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/trinuro/Crimson.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/trinuro/Crimson/issues"
+  },
+  "homepage": "https://github.com/trinuro/Crimson#readme",
+  "devDependencies": {
+    "@playwright/test": "^1.64.1",
+    "@types/node": "^26.6.5"
+  },
+  "dependencies": {
+    "dotenv": "^18.0.8"
+  }
+}
