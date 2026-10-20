@@ -74,7 +74,7 @@ export default defineConfig({
 
   /* Run your local dev server before starting the tests */
   webServer: {
-    command: 'docker run --rm -p 5000:5000 -p 80:80 crimson:1.7',
+    command: 'docker run --rm -p 5000:5000 -p 80:80 crimson:1.0',
     url: 'http://localhost:5000',
     reuseExistingServer: !process.env.CI,
   },

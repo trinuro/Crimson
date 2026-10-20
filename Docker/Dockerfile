@@ -20,6 +20,7 @@ COPY files/python/templates /app/templates
 COPY files/python/static /app/static
 COPY files/python/dns_server /app/dns_server
 
+RUN chown www-data:www-data /var/www/html
 RUN ["chmod", "+x", "/entrypoint.sh"]
 
 CMD ["/entrypoint.sh"]
