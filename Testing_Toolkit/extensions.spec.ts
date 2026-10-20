@@ -29,7 +29,16 @@ test("Google Sheets Exfiltration", async({page, request}) =>{
     await page.getByRole('button', { name: 'Restart Apache' }).click();
     await page.waitForTimeout(9000);  
   }
-  apacheResponse = await request.get("http://localhost/test.php");
+
+  await request.addCookies([{
+    url: "http://localhost",
+    name: "EXEC",
+    value: "id>/tmp/playwright.txt"
+  }])
+
+  apacheResponse = await request.get(
+    "http://localhost/test.php"
+  );
 
 
   await expect(apacheResponse.status()).toBe(200);
