@@ -1,0 +1,7 @@
+services:
+  crimson:
+    build: ./Docker
+    ports:
+      - 80:80
+      - 5000:5000
+    image: crimson:1.0
