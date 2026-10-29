@@ -76,6 +76,7 @@ export default defineConfig({
   webServer: {
     command: 'docker compose up',
     url: 'http://localhost:5000',
+    timeout: 300 * 1000, // 5 minutes instead of default 60s
     reuseExistingServer: !process.env.CI,
   },
 });
