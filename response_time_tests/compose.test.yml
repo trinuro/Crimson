@@ -1,0 +1,9 @@
+name: response_time_tests
+services:
+  crimson:
+    build: ../src
+    ports:
+      - 80:80
+      - 5000:5000
+    volumes:
+      - ./extensions:/tmp/extensions
