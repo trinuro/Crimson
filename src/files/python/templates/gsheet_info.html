@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+
+{% block title %}Google Sheet Setup Info{% endblock %}
+
+{% block content %}
+<div style="max-width: 920px; margin: 40px auto; padding: 0 20px;">
+    <div style="background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 28px; box-shadow: 0 8px 18px rgba(19, 23, 36, 0.06);">
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 18px;">
+            <h1 style="font-size: 28px; color: #2f3e65; margin: 0;">Google Sheet Setup Guide</h1>
+            <a href="/dashboard" style="text-decoration: none;">
+                <button type="button" style="background: #3b82f6; border: none; color: #fff; width: auto; padding: 10px 16px; border-radius: 6px; cursor: pointer;">Back to Dashboard</button>
+            </a>
+        </div>
+
+        <p style="color: #5d688c; margin: 0 0 22px 0;">
+            Follow these steps to create a Google Apps Script web endpoint and use its token in the extension builder.
+        </p>
+
+        <ol style="color: #374151; padding-left: 20px; margin: 0 0 16px 0; line-height: 1.6;">
+            <li style="margin-bottom: 14px;">Create a new Google Sheet.</li>
+            <li style="margin-bottom: 14px;">
+                Open <strong>Extensions &gt; Apps Script</strong>.
+                <div style="margin-top: 10px;">
+                    <img src="{{ url_for('static', filename='images/gsheet1.png') }}" alt="Apps Script console" style="max-width: 100%; border: 1px solid #e5e7eb; border-radius: 8px;">
+                </div>
+            </li>
+            <li style="margin-bottom: 14px;">Paste the script below. It accepts POST requests and appends data + timestamp to a sheet named <code>Logs</code>.</li>
+        </ol>
+
+        <pre style="margin: 0 0 20px 0; background: #0f172a; color: #e2e8f0; border-radius: 8px; padding: 16px; overflow-x: auto;"><code>// Handles POST requests sent to the web app
+function doPost(e) {
+  try {
+    var targetSheetName = "Logs";
+    var receivedData = e.parameter.data;
+
+    var ss = SpreadsheetApp.getActiveSpreadsheet();
+    var sheet = ss.getSheetByName(targetSheetName);
+
+    if (!sheet) {
+      return ContentService.createTextOutput("Sheet not found");
+    }
+
+    var timestamp = new Date();
+    sheet.appendRow([timestamp, receivedData]);
+
+    return ContentService.createTextOutput("");
+  } catch (error) {
+    return ContentService.createTextOutput("Error: " + error.toString());
+  }
+}
+
+// Optional GET endpoint for debugging
+function doGet() {
+  return ContentService.createTextOutput("Hello World");
+}
+</code></pre>
+
+        <ol start="4" style="color: #374151; padding-left: 20px; margin: 0 0 16px 0; line-height: 1.6;">
+            <li style="margin-bottom: 14px;">
+                Deploy the script with <strong>Deploy &gt; New deployment</strong>.
+                <div style="margin-top: 10px;">
+                    <img src="{{ url_for('static', filename='images/gsheet2.png') }}" alt="New deployment dialog" style="max-width: 100%; border: 1px solid #e5e7eb; border-radius: 8px;">
+                </div>
+            </li>
+            <li style="margin-bottom: 14px;">
+                Choose <strong>Web app deployment</strong> and configure:
+                <ul style="margin-top: 8px; padding-left: 20px;">
+                    <li>Description: any meaningful label</li>
+                    <li>Execute as: your account (or service account)</li>
+                    <li>Who has access: Anyone</li>
+                </ul>
+            </li>
+            <li style="margin-bottom: 14px;">Copy the script token from the Web App URL. For example, copy <code>AKfycbxlfFc1ftBAp5s3PgOH-lIyxzdXLQxft6VSTjYM_dU-MyyjUsr1f_zXU3aLC1Kd19J0</code> from this URL.</li>
+        </ol>
+
+        <pre style="margin: 0 0 20px 0; background: #f8fafc; color: #111827; border: 1px solid #e2e8f0; border-radius: 8px; padding: 14px; overflow-x: auto;"><code>https://script.google.com/macros/s/AKfycbxlfFc1ftBAp5s3PgOH-lIyxzdXLQxft6VSTjYM_dU-MyyjUsr1f_zXU3aLC1Kd19J0/exec
+</code></pre>
+
+        <ol start="7" style="color: #374151; padding-left: 20px; margin: 0; line-height: 1.6;">
+            <li>
+                Paste the token into <strong>Google Sheet Script Token</strong> on the dashboard.
+                <div style="margin-top: 10px;">
+                    <img src="{{ url_for('static', filename='images/gsheet3.png') }}" alt="Token field in dashboard" style="max-width: 100%; border: 1px solid #e5e7eb; border-radius: 8px;">
+                </div>
+            </li>
+        </ol>
+    </div>
+</div>
+
+{% endblock %}

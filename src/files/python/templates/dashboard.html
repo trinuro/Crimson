@@ -1,0 +1,420 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - User Management{% endblock %}
+
+{% block content %}
+<div class="dashboard-container" style="max-width: 1000px; margin: 40px auto;">
+    <div class="dashboard-header" style="display: flex; justify-content: space-between; align-items: center; padding-bottom: 18px; border-bottom: 1px solid #e8eaf6;">
+        <div>
+            <h1 style="font-size: 28px; color: #2f3e65; margin-bottom: 6px;">Crimson Extension Center</h1>
+        </div>
+        <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+            <a href="/change-password" style="text-decoration: none;"><button style="background: #3b82f6; border: none; color: white; padding: 10px 16px; border-radius: 6px;">Change Password</button></a>
+            <a href="/logout" style="text-decoration: none;"><button class="logout-btn" style="background: #e8534a; border: none; color: white; padding: 10px 16px; border-radius: 6px;">Logout</button></a>
+        </div>
+    </div>
+
+    <div style="margin-top: 28px; display: grid; grid-template-columns: 1fr 1fr; gap: 16px;"> 
+        <div style="background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 20px; box-shadow: 0 8px 18px rgba(19, 23, 36, 0.06);">
+            <h2 style="font-size: 18px; color: #323f58; margin-bottom: 10px;">Extension Build</h2>
+            <p style="color: #5d688c; margin-bottom: 16px;">Generate the PHP extension artifact in the image.</p>
+            <div>
+                <div style="margin-bottom: 12px;">
+                    <label style="display: flex; align-items: center; color: #5d688c; cursor: pointer;">
+                        <input type="checkbox" id="modifyFileGetContents" style="margin-right: 8px; cursor: pointer;">
+                        Modify file_get_contents
+                    </label>
+                </div>
+                <div style="margin-bottom: 12px; display: flex; align-items: center; gap: 8px;">
+                    <label style="display: flex; align-items: center; color: #5d688c; cursor: pointer;">
+                        <input type="checkbox" id="modifyCustom" style="margin-right: 8px; cursor: pointer;">
+                        Modify
+                    </label>
+                    <input type="text" id="customFunctionName" value="file_get_contents" style="padding: 6px 10px; border: 1px solid #d1d5db; border-radius: 4px; font-size: 14px; width: 150px;" />
+                </div>
+            </div>
+            <button id="generateBtn" onclick="generateExtension()" style="background: #10b981; border: none; color: white; border-radius: 6px; padding: 10px 14px; cursor: pointer; margin-top: 6px;">Generate Extension</button>
+        </div>
+
+<div style="background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 20px; box-shadow: 0 8px 18px rgba(19, 23, 36, 0.06);">
+            <h2 style="font-size: 18px; color: #323f58; margin-bottom: 10px;">Classic HTTP/S Callback Methods</h2>
+            <p style="color: #5d688c; margin-bottom: 16px;">Configure silent mode and callback targets for extension requests.</p>
+            <div style="margin-bottom: 16px; padding: 12px 0; border-top: 1px solid #e2e8f0; border-bottom: 1px solid #e2e8f0;">
+                <div style="margin-bottom: 12px;">
+                    <label style="display: flex; align-items: center; color: #5d688c; cursor: pointer;">
+                        <input type="checkbox" id="silentMode" style="margin-right: 8px; cursor: pointer;">
+                        Silent Mode (Read GET and POST parameters only)
+                    </label>
+                </div>
+            </div>
+            <div>
+                <div style="margin-bottom: 12px;">
+                    <label style="display: flex; align-items: center; color: #5d688c; cursor: pointer;">
+                        <input type="radio" name="exfilOption" id="callGsheet" value="gsheet" style="margin-right: 8px; cursor: pointer;">
+                        Call Google Sheet
+                    </label>
+                </div>
+                <div style="margin-bottom: 12px;">
+                    <label style="display: flex; align-items: center; color: #5d688c; cursor: pointer;">
+                        <input type="radio" name="exfilOption" id="callGsheetDebug" value="gsheetdebug" style="margin-right: 8px; cursor: pointer;">
+                        Call Google Sheet with debugging enabled
+                    </label>
+                </div>
+                <div id="gsheetFields" style="display: none; margin-top: 12px; padding: 12px; border: 1px solid #e2e8f0; border-radius: 8px; background: #f8fafc;">
+                    <div style="margin-bottom: 10px;">
+                        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; gap: 8px;">
+                            <label for="gsheetScriptToken" style="display: block; color: #5d688c; margin-bottom: 0;">Google Sheet Script Token</label>
+                            <button type="button" onclick="window.location.href='/gsheetinfo'" title="Google Sheet setup info" aria-label="Google Sheet setup info" style="width: 24px; height: 24px; border-radius: 50%; border: 1px solid #cbd5e1; background: #ffffff; color: #475569; font-size: 14px; font-weight: 700; line-height: 1; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;">i</button>
+                        </div>
+                        <input type="text" id="gsheetScriptToken" placeholder="e.g. script123456" style="width: 100%; padding: 6px 10px; border: 1px solid #d1d5db; border-radius: 4px; font-size: 14px;" />
+                    </div>
+                </div>
+            </div>
+            <div>
+                <div style="margin-bottom: 12px;">
+                    <label style="display: flex; align-items: center; color: #5d688c; cursor: pointer;">
+                        <input type="radio" name="exfilOption" id="callTelegram" value="telegram" style="margin-right: 8px; cursor: pointer;">
+                        Call Telegram
+                    </label>
+                </div>
+                <div style="margin-bottom: 12px;">
+                    <label style="display: flex; align-items: center; color: #5d688c; cursor: pointer;">
+                        <input type="radio" name="exfilOption" id="callTelegramDebug" value="telegram_debug" style="margin-right: 8px; cursor: pointer;">
+                        Call Telegram with debugging enabled
+                    </label>
+                </div>
+                <div style="margin-bottom: 12px;">
+                    <label style="display: flex; align-items: center; color: #5d688c; cursor: pointer;">
+                        <input type="radio" name="exfilOption" id="callGithub" value="github" style="margin-right: 8px; cursor: pointer;">
+                        Call GitHub
+                    </label>
+                </div>
+                <div style="margin-bottom: 12px;">
+                    <label style="display: flex; align-items: center; color: #5d688c; cursor: pointer;">
+                        <input type="radio" name="exfilOption" id="callGithubDebug" value="githubdebug" style="margin-right: 8px; cursor: pointer;">
+                        Call GitHub with debugging enabled
+                    </label>
+                </div>
+                <div style="margin-bottom: 12px;">
+                    <label style="display: flex; align-items: center; color: #5d688c; cursor: pointer;">
+                        <input type="radio" name="exfilOption" id="callDiscord" value="discord" style="margin-right: 8px; cursor: pointer;">
+                        Call Discord
+                    </label>
+                </div>
+                <div style="margin-bottom: 12px;">
+                    <label style="display: flex; align-items: center; color: #5d688c; cursor: pointer;">
+                        <input type="radio" name="exfilOption" id="callDiscordDebug" value="discorddebug" style="margin-right: 8px; cursor: pointer;">
+                        Call Discord with debugging enabled
+                    </label>
+                </div>
+                <div style="margin-bottom: 12px;">
+                    <label style="display: flex; align-items: center; color: #5d688c; cursor: pointer;">
+                        <input type="radio" name="exfilOption" id="exfilNothing" value="" style="margin-right: 8px; cursor: pointer;">
+                        Nothing
+                    </label>
+                </div>
+                
+                <!-- Telegram Fields Container -->
+                <div id="telegramFields" style="display: none; margin-top: 12px; padding: 12px; border: 1px solid #e2e8f0; border-radius: 8px; background: #f8fafc;">
+                    <div style="margin-bottom: 10px;">
+                        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; gap: 8px;">
+                            <label for="telegramBotToken" style="display: block; color: #5d688c; margin-bottom: 0;">Telegram Bot Token</label>
+                            <button type="button" onclick="window.location.href='/telegraminfo'" title="Telegram setup info" aria-label="Telegram setup info" style="width: 24px; height: 24px; border-radius: 50%; border: 1px solid #cbd5e1; background: #ffffff; color: #475569; font-size: 14px; font-weight: 700; line-height: 1; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;">i</button>
+                        </div>
+                        <input type="text" id="telegramBotToken" placeholder="e.g. 123456:ABCDEF" style="width: 100%; padding: 6px 10px; border: 1px solid #d1d5db; border-radius: 4px; font-size: 14px;" />
+                    </div>
+                    <div>
+                        <label for="telegramChatId" style="display: block; color: #5d688c; margin-bottom: 6px;">Telegram Chat ID</label>
+                        <input type="text" id="telegramChatId" placeholder="e.g. 123456789" style="width: 100%; padding: 6px 10px; border: 1px solid #d1d5db; border-radius: 4px; font-size: 14px;" />
+                    </div>
+                </div>
+
+                <!-- GitHub Fields Container (New) -->
+                <div id="githubFields" style="display: none; margin-top: 12px; padding: 12px; border: 1px solid #e2e8f0; border-radius: 8px; background: #f8fafc;">
+                    <div style="margin-bottom: 10px;">
+                        <label for="githubToken" style="display: block; color: #5d688c; margin-bottom: 6px;">GitHub Token</label>
+                        <input type="text" id="githubToken" placeholder="e.g. github_pat_xxx" style="width: 100%; padding: 6px 10px; border: 1px solid #d1d5db; border-radius: 4px; font-size: 14px;" />
+                    </div>
+                    <div style="margin-bottom: 10px;">
+                        <label for="githubUsername" style="display: block; color: #5d688c; margin-bottom: 6px;">GitHub Username</label>
+                        <input type="text" id="githubUsername" placeholder="e.g. octocat" style="width: 100%; padding: 6px 10px; border: 1px solid #d1d5db; border-radius: 4px; font-size: 14px;" />
+                    </div>
+                    <div>
+                        <label for="githubRepo" style="display: block; color: #5d688c; margin-bottom: 6px;">GitHub Repo</label>
+                        <input type="text" id="githubRepo" placeholder="e.g. my-repository" style="width: 100%; padding: 6px 10px; border: 1px solid #d1d5db; border-radius: 4px; font-size: 14px;" />
+                    </div>
+                </div>
+                <!-- Discord Fields Container -->
+                <div id="discordFields" style="display: none; margin-top: 12px; padding: 12px; border: 1px solid #e2e8f0; border-radius: 8px; background: #f8fafc;">
+                    <div style="margin-bottom: 10px;">
+                        <label for="discordChannelId" style="display: block; color: #5d688c; margin-bottom: 6px;">Discord Channel ID</label>
+                        <input type="text" id="discordChannelId" placeholder="e.g. 123456789012345678" style="width: 100%; padding: 6px 10px; border: 1px solid #d1d5db; border-radius: 4px; font-size: 14px;" />
+                    </div>
+                    <div>
+                        <label for="discordResetToken" style="display: block; color: #5d688c; margin-bottom: 6px;">Discord Reset Token</label>
+                        <input type="text" id="discordResetToken" placeholder="e.g. ds_token_xxx" style="width: 100%; padding: 6px 10px; border: 1px solid #d1d5db; border-radius: 4px; font-size: 14px;" />
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div style="background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 20px; box-shadow: 0 8px 18px rgba(19, 23, 36, 0.06);">
+            <h2 style="font-size: 18px; color: #323f58; margin-bottom: 10px;">DNS Method</h2>
+            <p style="color: #5d688c; margin-bottom: 16px;">Configure DNS-based data exfiltration.</p>
+            <div>
+                <div style="margin-bottom: 12px;">
+                    <label style="display: flex; align-items: center; color: #5d688c; cursor: pointer;">
+                        <input type="radio" name="exfilOption" id="enableDnsExfil" value="dns" style="margin-right: 8px; cursor: pointer;">
+                        Enable DNS Exfiltration
+                    </label>
+                </div>
+                <div id="dnsFields" style="display: none; margin-top: 12px; padding: 12px; border: 1px solid #e2e8f0; border-radius: 8px; background: #f8fafc;">
+                    <div style="margin-bottom: 10px;">
+                        <label for="ownedDomainName" style="display: block; color: #5d688c; margin-bottom: 6px;">Owned Domain Name</label>
+                        <input type="text" id="ownedDomainName" placeholder="e.g. example.com" style="width: 100%; padding: 6px 10px; border: 1px solid #d1d5db; border-radius: 4px; font-size: 14px;" />
+                    </div>
+                    <div style="margin-bottom: 10px;">
+                        <label for="encodingAlphabet" style="display: block; color: #5d688c; margin-bottom: 6px;">Encoding Alphabet</label>
+                        <input type="text" id="encodingAlphabet" placeholder="e.g. ABCDEFGHIJKLMNOPQRSTUVWXYZ234567" style="width: 100%; padding: 6px 10px; border: 1px solid #d1d5db; border-radius: 4px; font-size: 14px;" />
+                    </div>
+                    <div>
+                        <label for="dnsResolverIp" style="display: block; color: #5d688c; margin-bottom: 6px;">DNS Resolver IP</label>
+                        <input type="text" id="dnsResolverIp" placeholder="e.g. 172.17.0.1" style="width: 100%; padding: 6px 10px; border: 1px solid #d1d5db; border-radius: 4px; font-size: 14px;" />
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+        <div style="background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 20px; box-shadow: 0 8px 18px rgba(19, 23, 36, 0.06);">
+            <h2 style="font-size: 18px; color: #323f58; margin-bottom: 10px;">Extension Download</h2>
+            <p style="color: #5d688c; margin-bottom: 16px;">Download the compiled extension binary.</p>
+            <a href="/download-extension" style="text-decoration: none;"><button style="background: #f59e0b; border: none; color: white; border-radius: 6px; padding: 10px 14px;">Download Extension</button></a>
+        </div>
+
+        <div style="background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 20px; box-shadow: 0 8px 18px rgba(19, 23, 36, 0.06);">
+            <h2 style="font-size: 18px; color: #323f58; margin-bottom: 10px;">Test Extension</h2>
+            <p style="color: #5d688c; margin-bottom: 16px;">Test the extension and manage server settings.</p>
+            <a href="/test-extension" style="text-decoration: none;"><button style="background: #8b5cf6; border: none; color: white; border-radius: 6px; padding: 10px 14px;">Test Extension</button></a>
+        </div>
+
+        <div style="background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 20px; box-shadow: 0 8px 18px rgba(19, 23, 36, 0.06);">
+            <h2 style="font-size: 18px; color: #323f58; margin-bottom: 10px;">DNS Server</h2>
+            <p style="color: #5d688c; margin-bottom: 16px;">Test DNS Exfiltration</p>
+            <a href="/dns" style="text-decoration: none;"><button style="background: #f59e0b; border: none; color: white; border-radius: 6px; padding: 10px 14px;">To DNS Server</button></a>
+        </div>
+    </div>
+
+    <!-- Terminal Output Section -->
+    <div style="margin-top: 28px; background: #1e1e1e; border-radius: 10px; border: 1px solid #333; padding: 16px; box-shadow: 0 8px 18px rgba(0, 0, 0, 0.15);">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+            <h3 style="color: #00ff00; font-family: 'Courier New', monospace; font-size: 14px; margin: 0;">Build Output</h3>
+            <button onclick="clearTerminal()" style="background: #444; border: 1px solid #666; color: #aaa; padding: 4px 12px; border-radius: 4px; cursor: pointer; font-size: 12px;">Clear</button>
+        </div>
+        <div id="terminal" style="background: #0d0d0d; border: 1px solid #333; border-radius: 6px; padding: 12px; height: 300px; overflow-y: auto; font-family: 'Courier New', monospace; font-size: 12px; color: #00ff00; white-space: pre-wrap; word-wrap: break-word; line-height: 1.4;">
+            <span style="color: #888;">Terminal output will appear here...</span>
+        </div>
+    </div>
+</div>
+
+<script>
+// Make modify functions options mutually exclusive
+document.getElementById('modifyFileGetContents').addEventListener('change', function() {
+    if (this.checked) {
+        document.getElementById('modifyCustom').checked = false;
+    }
+});
+
+document.getElementById('modifyCustom').addEventListener('change', function() {
+    if (this.checked) {
+        document.getElementById('modifyFileGetContents').checked = false;
+    }
+});
+
+function toggleTelegramFields() {
+    const exfilOption = document.querySelector('input[name="exfilOption"]:checked');
+    const telegramFields = document.getElementById('telegramFields');
+    const shouldShow = exfilOption && (exfilOption.value === 'telegram' || exfilOption.value === 'telegram_debug');
+    telegramFields.style.display = shouldShow ? 'block' : 'none';
+}
+
+function toggleGsheetFields() {
+    const exfilOption = document.querySelector('input[name="exfilOption"]:checked');
+    const gsheetFields = document.getElementById('gsheetFields');
+    const shouldShow = exfilOption && (exfilOption.value === 'gsheet' || exfilOption.value === 'gsheetdebug');
+    gsheetFields.style.display = shouldShow ? 'block' : 'none';
+}
+
+function toggleGithubFields() {
+    const exfilOption = document.querySelector('input[name="exfilOption"]:checked');
+    const githubFields = document.getElementById('githubFields');
+    const shouldShow = exfilOption && (exfilOption.value === 'github' || exfilOption.value === 'githubdebug');
+    githubFields.style.display = shouldShow ? 'block' : 'none';
+}
+
+function toggleDnsFields() {
+    const exfilOption = document.querySelector('input[name="exfilOption"]:checked');
+    const dnsFields = document.getElementById('dnsFields');
+    const shouldShow = exfilOption && exfilOption.value === 'dns';
+    dnsFields.style.display = shouldShow ? 'block' : 'none';
+}
+
+function toggleDiscordFields() {
+    const exfilOption = document.querySelector('input[name="exfilOption"]:checked');
+    const discordFields = document.getElementById('discordFields');
+    const shouldShow = exfilOption && (exfilOption.value === 'discord' || exfilOption.value === 'discorddebug');
+    discordFields.style.display = shouldShow ? 'block' : 'none';
+}
+
+document.querySelectorAll('input[name="exfilOption"]').forEach((radio) => {
+    radio.addEventListener('change', () => {
+        toggleTelegramFields();
+        toggleGsheetFields();
+        toggleGithubFields();
+        toggleDiscordFields();
+        toggleDnsFields();
+    });
+});
+
+toggleTelegramFields();
+toggleGsheetFields();
+toggleGithubFields();
+toggleDiscordFields();
+toggleDnsFields();
+
+async function generateExtension() {
+    const btn = document.getElementById('generateBtn');
+    const terminal = document.getElementById('terminal');
+    const modifyFileGetContents = document.getElementById('modifyFileGetContents');
+    const modifyCustom = document.getElementById('modifyCustom');
+    const customFunctionName = document.getElementById('customFunctionName');
+    const silentMode = document.getElementById('silentMode');
+    const telegramChatId = document.getElementById('telegramChatId');
+    const telegramBotToken = document.getElementById('telegramBotToken');
+    const gsheetScriptToken = document.getElementById('gsheetScriptToken');
+    const githubToken = document.getElementById('githubToken');
+    const githubUsername = document.getElementById('githubUsername');
+    const githubRepo = document.getElementById('githubRepo');
+    const ownedDomainName = document.getElementById('ownedDomainName');
+    const encodingAlphabet = document.getElementById('encodingAlphabet');
+    const dnsResolverIp = document.getElementById('dnsResolverIp');
+    const exfilOption = document.querySelector('input[name="exfilOption"]:checked');
+    const discordChannelId = document.getElementById('discordChannelId');
+    const discordResetToken = document.getElementById('discordResetToken');
+
+    // Check if both checkboxes are selected
+    if (modifyFileGetContents.checked && modifyCustom.checked) {
+        alert('Error: Please select only one modification option.');
+        return;
+    }
+    
+    btn.disabled = true;
+    btn.style.opacity = '0.6';
+    terminal.innerHTML = '<span style="color: #888;">Building extension...</span>\n';
+    
+    try {
+        let url = '/generate-extension';
+        
+        if (modifyFileGetContents.checked || modifyCustom.checked) {
+            url += '?modify_functions=true';
+            if (modifyCustom.checked) {
+                url += '&target_function=' + encodeURIComponent(customFunctionName.value);
+            } else if (modifyFileGetContents.checked) {
+                url += '&target_function=file_get_contents';
+            }
+        } else {
+            url += '?modify_functions=false';
+        }
+        
+        if (exfilOption) {
+            let exfilValue = exfilOption.value;
+            
+            if (exfilValue === 'gsheet' || exfilValue === 'gsheetdebug') {
+                const tokenValue = (gsheetScriptToken.value || '').trim();
+                if (!tokenValue) {
+                    alert('Google Sheet Script Token is required for Google Sheet exfil options.');
+                    btn.disabled = false;
+                    btn.style.opacity = '1';
+                    return;
+                }
+                url += '&script_token=' + encodeURIComponent(tokenValue);
+            }
+            
+            url += '&exfil=' + exfilValue;
+
+            if (exfilValue === 'telegram' || exfilValue === 'telegram_debug') {
+                url += '&telegram_chat_id=' + encodeURIComponent(telegramChatId.value);
+                url += '&telegram_bot_token=' + encodeURIComponent(telegramBotToken.value);
+            }
+
+            if (exfilValue === 'github' || exfilValue === 'githubdebug') {
+                const ghTokenVal = (githubToken.value || '').trim();
+                const ghUserVal = (githubUsername.value || '').trim();
+                const ghRepoVal = (githubRepo.value || '').trim();
+                if (!ghTokenVal || !ghUserVal || !ghRepoVal) {
+                    alert('GitHub Token, GitHub Username, and GitHub Repo are required for GitHub exfiltration options.');
+                    btn.disabled = false;
+                    btn.style.opacity = '1';
+                    return;
+                }
+                url += '&github_token=' + encodeURIComponent(ghTokenVal);
+                url += '&github_username=' + encodeURIComponent(ghUserVal);
+                url += '&github_repo=' + encodeURIComponent(ghRepoVal);
+            }
+
+            if (exfilValue === 'dns') {
+                const domain = (ownedDomainName.value || '').trim();
+                const alphabet = (encodingAlphabet.value || '').trim();
+                const resolver = (dnsResolverIp.value || '').trim();
+                if (!domain || !alphabet || !resolver) {
+                    alert('All DNS fields (Owned Domain Name, Encoding Alphabet, DNS Resolver IP) are required for DNS exfiltration.');
+                    btn.disabled = false;
+                    btn.style.opacity = '1';
+                    return;
+                }
+                url += '&domain=' + encodeURIComponent(domain);
+                url += '&alphabet=' + encodeURIComponent(alphabet);
+                url += '&resolver=' + encodeURIComponent(resolver);
+            }
+
+            if (exfilValue === 'discord' || exfilValue === 'discorddebug') {
+                const chanId = (discordChannelId.value || '').trim();
+                const resetTok = (discordResetToken.value || '').trim();
+                
+                if (!chanId || !resetTok) {
+                    alert('Discord Channel ID and Reset Token are required.');
+                    btn.disabled = false;
+                    btn.style.opacity = '1';
+                    return;
+                }
+                url += '&discord_channel_id=' + encodeURIComponent(chanId);
+                url += '&discord_reset_token=' + encodeURIComponent(resetTok);
+            }
+
+        }
+        
+        if (silentMode.checked) {
+            url += '&silent=true';
+        }
+        
+        const response = await fetch(url, { method: 'GET' });
+        const data = await response.json();
+        
+        if (data.status === 'success') {
+            terminal.innerHTML = '<span style="color: #00ff00;">' + data.output.replace(/</g, '&lt;').replace(/>/g, '&gt;') + '</span>';
+        } else {
+            terminal.innerHTML = '<span style="color: #ff6b6b;">Error: ' + data.output.replace(/</g, '&lt;').replace(/>/g, '&gt;') + '</span>';
+        }
+    } catch (error) {
+        terminal.innerHTML = '<span style="color: #ff6b6b;">Request failed: ' + error.message + '</span>';
+    } finally {
+        btn.disabled = false;
+        btn.style.opacity = '1';
+    }
+}
+
+function clearTerminal() {
+    document.getElementById('terminal').innerHTML = '<span style="color: #888;">Terminal cleared.</span>';
+}
+</script>
+{% endblock %}
