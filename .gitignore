@@ -8,3 +8,5 @@ node_modules/
 /playwright/.auth/
 .env
 .github/workflows/playwright.yml.bak
+./response_time_tests/
+!./response_time_tests/extensions/.gitkeep

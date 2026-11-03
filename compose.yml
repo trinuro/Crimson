@@ -1,6 +1,6 @@
 services:
   crimson:
-    build: ./Docker
+    build: ./src
     ports:
       - 80:80
       - 5000:5000
