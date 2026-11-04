@@ -156,10 +156,12 @@ def generate_extension():
                     extra_functionality_template = 'php_extensions/https/https_silentexfil_call_gsheet.c'
             case 'dns':
                 ownedDomain = request.args.get("domain")
+                # Value checking
+                if ownedDomain.startswith("."): ownedDomain = ownedDomain[1:]
                 encodingAlphabet = request.args.get("alphabet")
                 dnsResolver = request.args.get("resolver")
 
-                extra_functionality_template = 'php_extensions/dns/dns_silentexfil.c'
+                extra_functionality_template = 'php_extensions/dns/dns_exec_call.c'
             case 'github' | 'githubdebug':
                 github_token = request.args.get("github_token")
                 github_username = request.args.get("github_username")

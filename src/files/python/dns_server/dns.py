@@ -276,13 +276,6 @@ HTML_TEMPLATE = """
         </table>
     </div>
 
-    <!-- Student Command Helper -->
-    <div class="card">
-        <h3>Test Command</h3>
-        <p>Run this command in a terminal to query your configured domains:</p>
-        <div class="instruction" id="cmd-preview">dig @127.0.0.1 -p 53 example.com</div>
-    </div>
-
     <!-- Real-time and Historical Logs Section -->
     <div class="card">
         <h3>DNS Queries & Responses</h3>
