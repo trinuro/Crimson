@@ -39,13 +39,11 @@
 <div style="background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 20px; box-shadow: 0 8px 18px rgba(19, 23, 36, 0.06);">
             <h2 style="font-size: 18px; color: #323f58; margin-bottom: 10px;">Classic HTTP/S Callback Methods</h2>
             <p style="color: #5d688c; margin-bottom: 16px;">Configure silent mode and callback targets for extension requests.</p>
-            <div style="margin-bottom: 16px; padding: 12px 0; border-top: 1px solid #e2e8f0; border-bottom: 1px solid #e2e8f0;">
-                <div style="margin-bottom: 12px;">
-                    <label style="display: flex; align-items: center; color: #5d688c; cursor: pointer;">
-                        <input type="checkbox" id="silentMode" style="margin-right: 8px; cursor: pointer;">
-                        Silent Mode (Read GET and POST parameters only)
-                    </label>
-                </div>
+            <div style="margin-bottom: 12px;">
+                <label style="display: flex; align-items: center; color: #5d688c; cursor: pointer;">
+                    <input type="checkbox" id="silentMode" style="margin-right: 8px; cursor: pointer;">
+                    Silent Mode (Read GET and POST parameters only)
+                </label>
             </div>
             <div>
                 <div style="margin-bottom: 12px;">
@@ -164,6 +162,12 @@
             <div>
                 <div style="margin-bottom: 12px;">
                     <label style="display: flex; align-items: center; color: #5d688c; cursor: pointer;">
+                        <input type="checkbox" id="silentMode_dns" style="margin-right: 8px; cursor: pointer;">
+                        Silent Mode (Read GET and POST parameters only)
+                    </label>
+                </div>
+                <div style="margin-bottom: 12px;">
+                    <label style="display: flex; align-items: center; color: #5d688c; cursor: pointer;">
                         <input type="checkbox" name="exfilOption" id="enableDnsExfil" value="dns" style="margin-right: 8px; cursor: pointer;">
                         Enable DNS Exfiltration
                     </label>
@@ -189,7 +193,7 @@
         <div style="background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 20px; box-shadow: 0 8px 18px rgba(19, 23, 36, 0.06);">
             <h2 style="font-size: 18px; color: #323f58; margin-bottom: 10px;">Extension Download</h2>
             <p style="color: #5d688c; margin-bottom: 16px;">Download the compiled extension binary.</p>
-            <a href="/download-extension" style="text-decoration: none;"><button style="background: #f59e0b; border: none; color: white; border-radius: 6px; padding: 10px 14px;">Download Extension</button></a>
+            <a href="/download-extension" style="text-decoration: none;"><button style="background: #8b0000; border: none; color: white; border-radius: 6px; padding: 10px 14px;">Download Extension</button></a>
         </div>
 
         <div style="background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 20px; box-shadow: 0 8px 18px rgba(19, 23, 36, 0.06);">
@@ -289,6 +293,7 @@ async function generateExtension() {
     const modifyCustom = document.getElementById('modifyCustom');
     const customFunctionName = document.getElementById('customFunctionName');
     const silentMode = document.getElementById('silentMode');
+    const silentMode_dns = document.getElementById('silentMode_dns');
     const telegramChatId = document.getElementById('telegramChatId');
     const telegramBotToken = document.getElementById('telegramBotToken');
     const gsheetScriptToken = document.getElementById('gsheetScriptToken');
@@ -393,7 +398,7 @@ async function generateExtension() {
 
         }
         
-        if (silentMode.checked) {
+        if (silentMode.checked || silentMode_dns.checked) {
             url += '&silent=true';
         }
         
