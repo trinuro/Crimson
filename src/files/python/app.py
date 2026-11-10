@@ -313,9 +313,17 @@ def test_extension():
 @login_required
 def api_restart_apache():
     import subprocess
+    from time import sleep
+    import requests
     try:
         result = subprocess.run(['apachectl', '-k', 'graceful'], 
-                              capture_output=True, text=True, timeout=10)
+                                capture_output=True, text=True, timeout=10)
+        sleep(0.5)
+
+        if(requests.get("http://localhost").status_code != 200):
+            result = subprocess.run(['apachectl', '-k', 'graceful'], 
+                                capture_output=True, text=True, timeout=10)
+            
         if result.returncode == 0:
             return {'status': 'success', 'message': 'Apache server restarted successfully'}, 200
         else:
