@@ -91,7 +91,7 @@ test("GitHub Exfiltration (Silent Mode, Without Debugging)", async({page, reques
 
     await page.goto('http://localhost:5000/dashboard');
     await page.getByRole('checkbox', { name: 'Modify file_get_contents' }).check();
-    await page.getByRole('checkbox', { name: 'Silent Mode (Read GET and' }).check();
+    await page.getByRole('checkbox', { name: 'Silent Mode (Read GET and' }).first().check();;
     await page.getByRole('radio', { name: 'Call GitHub', exact: true }).check();
     await page.getByRole('textbox', { name: 'GitHub Token' }).fill(process.env.GITHUB_TOKEN);
     await page.getByRole('textbox', { name: 'GitHub Username' }).fill(process.env.GITHUB_USERNAME);

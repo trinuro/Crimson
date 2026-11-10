@@ -7,7 +7,6 @@ test("Discord Exfiltration (RCE, Without Debugging)", async({page, request}) =>{
 
   await page.goto('http://localhost:5000/dashboard');
   await page.getByRole('checkbox', { name: 'Modify file_get_contents' }).check();
-//   await page.getByRole('checkbox', { name: 'Silent Mode (Read GET and' }).check();
   await page.getByRole('radio', { name: 'Call Discord', exact: true }).check();
   await page.getByRole('textbox', { name: 'Discord Channel ID' }).fill(process.env.DISCORD_CHANNEL_ID);
   await page.getByRole('textbox', { name: 'Discord Reset Token' }).fill(process.env.DISCORD_BOT_TOKEN);
@@ -74,7 +73,7 @@ test("Discord Exfiltration (Silent Mode, Without Debugging)", async({page, reque
 
   await page.goto('http://localhost:5000/dashboard');
   await page.getByRole('checkbox', { name: 'Modify file_get_contents' }).check();
-  await page.getByRole('checkbox', { name: 'Silent Mode (Read GET and' }).check();
+  await page.getByRole('checkbox', { name: 'Silent Mode (Read GET and' }).first().check();
   await page.getByRole('radio', { name: 'Call Discord', exact: true }).check();
   await page.getByRole('textbox', { name: 'Discord Channel ID' }).fill(process.env.DISCORD_CHANNEL_ID);
   await page.getByRole('textbox', { name: 'Discord Reset Token' }).fill(process.env.DISCORD_BOT_TOKEN);

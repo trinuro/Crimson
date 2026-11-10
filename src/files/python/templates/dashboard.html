@@ -15,28 +15,8 @@
     </div>
 
     <div style="margin-top: 28px; display: grid; grid-template-columns: 1fr 1fr; gap: 16px;"> 
+        
         <div style="background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 20px; box-shadow: 0 8px 18px rgba(19, 23, 36, 0.06);">
-            <h2 style="font-size: 18px; color: #323f58; margin-bottom: 10px;">Extension Build</h2>
-            <p style="color: #5d688c; margin-bottom: 16px;">Generate the PHP extension artifact in the image.</p>
-            <div>
-                <div style="margin-bottom: 12px;">
-                    <label style="display: flex; align-items: center; color: #5d688c; cursor: pointer;">
-                        <input type="checkbox" id="modifyFileGetContents" style="margin-right: 8px; cursor: pointer;">
-                        Modify file_get_contents
-                    </label>
-                </div>
-                <div style="margin-bottom: 12px; display: flex; align-items: center; gap: 8px;">
-                    <label style="display: flex; align-items: center; color: #5d688c; cursor: pointer;">
-                        <input type="checkbox" id="modifyCustom" style="margin-right: 8px; cursor: pointer;">
-                        Modify
-                    </label>
-                    <input type="text" id="customFunctionName" value="file_get_contents" style="padding: 6px 10px; border: 1px solid #d1d5db; border-radius: 4px; font-size: 14px; width: 150px;" />
-                </div>
-            </div>
-            <button id="generateBtn" onclick="generateExtension()" style="background: #10b981; border: none; color: white; border-radius: 6px; padding: 10px 14px; cursor: pointer; margin-top: 6px;">Generate Extension</button>
-        </div>
-
-<div style="background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 20px; box-shadow: 0 8px 18px rgba(19, 23, 36, 0.06);">
             <h2 style="font-size: 18px; color: #323f58; margin-bottom: 10px;">Classic HTTP/S Callback Methods</h2>
             <p style="color: #5d688c; margin-bottom: 16px;">Configure silent mode and callback targets for extension requests.</p>
             <div style="margin-bottom: 12px;">
@@ -189,7 +169,27 @@
             </div>
         </div>
 
-
+        <div style="background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 20px; box-shadow: 0 8px 18px rgba(19, 23, 36, 0.06);">
+            <h2 style="font-size: 18px; color: #323f58; margin-bottom: 10px;">Extension Build</h2>
+            <p style="color: #5d688c; margin-bottom: 16px;">Generate the PHP extension artifact in the image.</p>
+            <div>
+                <div style="margin-bottom: 12px;">
+                    <label style="display: flex; align-items: center; color: #5d688c; cursor: pointer;">
+                        <input type="checkbox" id="modifyFileGetContents" style="margin-right: 8px; cursor: pointer;">
+                        Modify file_get_contents
+                    </label>
+                </div>
+                <div style="margin-bottom: 12px; display: flex; align-items: center; gap: 8px;">
+                    <label style="display: flex; align-items: center; color: #5d688c; cursor: pointer;">
+                        <input type="checkbox" id="modifyCustom" style="margin-right: 8px; cursor: pointer;">
+                        Modify
+                    </label>
+                    <input type="text" id="customFunctionName" value="file_get_contents" style="padding: 6px 10px; border: 1px solid #d1d5db; border-radius: 4px; font-size: 14px; width: 150px;" />
+                </div>
+            </div>
+            <button id="generateBtn" onclick="generateExtension()" style="background: #10b981; border: none; color: white; border-radius: 6px; padding: 10px 14px; cursor: pointer; margin-top: 6px;">Generate Extension</button>
+        </div>
+        
         <div style="background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 20px; box-shadow: 0 8px 18px rgba(19, 23, 36, 0.06);">
             <h2 style="font-size: 18px; color: #323f58; margin-bottom: 10px;">Extension Download</h2>
             <p style="color: #5d688c; margin-bottom: 16px;">Download the compiled extension binary.</p>
