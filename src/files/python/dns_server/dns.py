@@ -89,6 +89,7 @@ class ConfigurableResolver(BaseResolver):
         try:
             decoded, buffer = "", ""
             alphabet = alphabet.lower()
+            input = input.lower()
 
             if len(input)%8 != 0: # if not divisable by 8
                 len_to_pad = 8 - len(input)%8
