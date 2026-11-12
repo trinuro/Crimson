@@ -3,6 +3,7 @@ import os
 import queue
 import threading
 from datetime import datetime
+from time import sleep
 from flask import Flask, Response, jsonify, render_template_string, request, Blueprint
 from dnslib import RR, QTYPE, RCODE, A, CNAME, TXT
 from dnslib.server import BaseResolver, DNSServer
@@ -12,6 +13,7 @@ dns_blueprint = Blueprint("dns_server", __name__)
 
 LOG_FILE = "dns_requests.log"
 RECORDS_FILE = "dns_records.json"
+FLUSH_INTERVAL = 1 # Flush every second
 
 # --- State Management ---
 dns_server = None
@@ -19,6 +21,14 @@ server_state = {
     "running": False,
     "port": 53
 }
+flush_thread = None
+
+# --- Shared State ---
+buffer_lock = threading.Lock()
+packet_buffer = []  # Stores incoming UDP packets
+message_buffer = []
+
+stop_event = threading.Event() # Flag used to signal threads to stop
 
 active_records = []  # Records currently loaded into the running DNS server
 sse_listeners = []
@@ -42,15 +52,15 @@ def save_records(records):
     with open(RECORDS_FILE, "w", encoding="utf-8") as f:
         json.dump(records, f, indent=2)
 
+# Not used anymore
+# def append_log_entry(event: dict):
+#     """Appends an event as a JSON line in the log file and broadcasts via SSE."""
+#     with open(LOG_FILE, "a", encoding="utf-8") as f:
+#         f.write(json.dumps(event) + "\n")
 
-def append_log_entry(event: dict):
-    """Appends an event as a JSON line in the log file and broadcasts via SSE."""
-    with open(LOG_FILE, "a", encoding="utf-8") as f:
-        f.write(json.dumps(event) + "\n")
-
-    with listeners_lock:
-        for q in sse_listeners:
-            q.put(event)
+#     with listeners_lock:
+#         for q in sse_listeners:
+#             q.put(event)
 
 
 def read_previous_logs(limit=100):
@@ -70,7 +80,47 @@ def read_previous_logs(limit=100):
     # Return newest entries first
     return logs[-limit:][::-1]
 
+# Helper function to broadcast events
+def flush_buffer():
+    with buffer_lock:
+        if not message_buffer: # no message
+            return
+        # copy the buffer and empty it
+        batch = message_buffer.copy()
+        message_buffer.clear()
 
+    # TODO: Sort the buffer
+    all_messages = []
+    for event in batch:
+        all_messages.append(event["message"])
+    msg = "".join(all_messages)
+    client_ip_host = batch[0]["client"]
+
+    event = {
+        "timestamp": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+        "client": f"{client_ip_host.split(":")[0]}",
+        "message": msg,
+    }
+
+    with open(LOG_FILE, "a", encoding="utf-8") as f:
+        f.write(json.dumps(event) + "\n")
+
+    with listeners_lock:
+        for q in sse_listeners:
+            q.put(event) # Broadcast message to all listeners
+
+# Message Broadcaster
+def batch_flusher():
+    """Wakes up every FLUSH_INTERVAL, sorts the buffer, and flushes to clients."""
+    while not stop_event.wait(timeout=FLUSH_INTERVAL):
+        flush_buffer()
+
+    # Optional: Perform one final flush 
+    flush_buffer()
+    print("Batch flusher stopped.")
+
+
+            
 # --- Custom Resolver ---
 class ConfigurableResolver(BaseResolver):
     def __init__(self, records, broadcast_fn, owned_domain:str = "badfrog.tech"):
@@ -82,6 +132,10 @@ class ConfigurableResolver(BaseResolver):
             domain_key = rec["domain"].strip().lower().rstrip(".") + "."
             self.records_map.setdefault(domain_key, []).append(rec)
         self.owned_domain = owned_domain
+
+        # self.queue = []
+        # self.flag_time = int(datetime.now().timestamp())
+        # self.interval = 1
 
     # https://github.com/paulc/dnslib/blob/e266b75fab4464350346200638dbd08c254b5b01/dnslib/server.py#L113
     @staticmethod
@@ -109,6 +163,7 @@ class ConfigurableResolver(BaseResolver):
         return ascii_string
 
     def resolve(self, req, handler):
+        global message_buffer
         reply = req.reply()
         qname_str = str(req.q.qname).strip(".")
         qname_lower = str(req.q.qname).lower()
@@ -166,31 +221,59 @@ class ConfigurableResolver(BaseResolver):
             "reply_data": reply_data
         }
 
-        self.broadcast_fn(event)
+        # self.broadcast_fn(event)
+
+        message_buffer.append(event)
+
+        # Process DNS packets in batch
+        # Flush DNS packets in queue
+        # current_time = int(datetime.now().timestamp())
+        # if current_time - self.flag_time > self.interval:
+        #     self.flag_time = current_time
+        #     client_ip, client_port = handler.client_address
+
+        #     event = {
+        #         "timestamp": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+        #         "client": f"{client_ip}:{client_port}",
+        #         "qname": str(req.q.qname),
+        #         "qtype": qtype_name,
+        #         # "message": message,
+        #         "message" : "".join(self.queue),
+        #         "reply_data": reply_data
+        #     }
+        #     self.queue.clear()
+        #     self.broadcast_fn(event)
+
         return reply
 
 
 # --- Server Start / Stop Helpers ---
 def start_dns_server(port, owned_domain:str = "badfrog.tech"):
-    global dns_server, server_state, active_records
+    global dns_server, server_state, active_records, flush_thread
 
     # Load custom records when server starts
     active_records = load_saved_records()
-    resolver = ConfigurableResolver(active_records, append_log_entry, owned_domain)
-
+    # resolver = ConfigurableResolver(active_records, append_log_entry, owned_domain)
+    resolver = ConfigurableResolver(active_records, None, owned_domain)
     dns_server = DNSServer(resolver, address="0.0.0.0", port=port, logger=None)
     dns_server.start_thread()
+
+    # Start thread to process event in batches
+    flush_thread = threading.Thread(target=batch_flusher, daemon=True)
+    flush_thread.start()
 
     server_state["running"] = True
     server_state["port"] = port
 
 
 def stop_dns_server():
-    global dns_server, server_state
+    global dns_server, server_state, flush_thread
     if dns_server and server_state["running"]:
         dns_server.stop()
         dns_server = None
         server_state["running"] = False
+    if flush_thread and flush_thread.is_alive():
+        flush_thread.join() # Stop the thread
 
 
 # --- Web Dashboard Template ---
@@ -286,10 +369,7 @@ HTML_TEMPLATE = """
                 <tr>
                     <th>Timestamp</th>
                     <th>Client (IP:Port)</th>
-                    <th>Query Domain</th>
-                    <th>Type</th>
                     <th>Message</th>
-                    <th>Reply Data</th>
                 </tr>
             </thead>
             <tbody id="log-body"></tbody>
@@ -426,10 +506,7 @@ HTML_TEMPLATE = """
             tr.innerHTML = `
                 <td>${log.timestamp}</td>
                 <td>${log.client}</td>
-                <td><strong>${log.qname}</strong></td>
-                <td><span class="pill">${log.qtype}</span></td>
                 <td>${message}</td>
-                <td>${log.reply_data}</td>
             `;
 
             if (prepend && tbody.firstChild) {
