@@ -87,7 +87,7 @@
                 </div>
                 <div style="margin-bottom: 12px;">
                     <label style="display: flex; align-items: center; color: #5d688c; cursor: pointer;">
-                        <input type="radio" name="exfilOption" id="exfilNothing" value="" style="margin-right: 8px; cursor: pointer;">
+                        <input type="radio" value="" style="margin-right: 8px; cursor: pointer;"><!--Remove ExfilOption-->
                         Nothing
                     </label>
                 </div>
@@ -259,7 +259,7 @@ function toggleGithubFields() {
 function toggleDnsFields() {
     const exfilOption = document.querySelector('input[name="exfilOption"]:checked');
     const dnsFields = document.getElementById('dnsFields');
-    const shouldShow = exfilOption && exfilOption.value === 'dns';
+    const shouldShow = document.getElementById("enableDnsExfil").checked ;
     dnsFields.style.display = shouldShow ? 'block' : 'none';
 }
 
