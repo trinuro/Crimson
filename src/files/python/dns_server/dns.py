@@ -52,16 +52,6 @@ def save_records(records):
     with open(RECORDS_FILE, "w", encoding="utf-8") as f:
         json.dump(records, f, indent=2)
 
-# Not used anymore
-# def append_log_entry(event: dict):
-#     """Appends an event as a JSON line in the log file and broadcasts via SSE."""
-#     with open(LOG_FILE, "a", encoding="utf-8") as f:
-#         f.write(json.dumps(event) + "\n")
-
-#     with listeners_lock:
-#         for q in sse_listeners:
-#             q.put(event)
-
 
 def read_previous_logs(limit=100):
     """Reads the last N logged requests from dns_requests.log."""

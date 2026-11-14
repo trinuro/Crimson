@@ -85,15 +85,17 @@
                         Call Discord with debugging enabled
                     </label>
                 </div>
+                
                 <div style="margin-bottom: 12px;">
                     <label style="display: flex; align-items: center; color: #5d688c; cursor: pointer;">
-                        <input type="radio" value="" style="margin-right: 8px; cursor: pointer;"><!--Remove ExfilOption-->
-                        Nothing (Click this if you are using DNS)
+                        <!-- <input type="radio" value="" style="margin-right: 8px; cursor: pointer;">
+                        Nothing (Click this if you are using DNS) -->
+                        <button type="button" onclick="uncheckGroup()">Uncheck</button>
                     </label>
                 </div>
                 
                 <!-- Telegram Fields Container -->
-                <div id="telegramFields" style="display: none; margin-top: 12px; padding: 12px; border: 1px solid #e2e8f0; border-radius: 8px; background: #f8fafc;">
+                <div class="exfiltrationInputFields" id="telegramFields" style="display: none; margin-top: 12px; padding: 12px; border: 1px solid #e2e8f0; border-radius: 8px; background: #f8fafc;">
                     <div style="margin-bottom: 10px;">
                         <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; gap: 8px;">
                             <label for="telegramBotToken" style="display: block; color: #5d688c; margin-bottom: 0;">Telegram Bot Token</label>
@@ -108,7 +110,7 @@
                 </div>
 
                 <!-- GitHub Fields Container (New) -->
-                <div id="githubFields" style="display: none; margin-top: 12px; padding: 12px; border: 1px solid #e2e8f0; border-radius: 8px; background: #f8fafc;">
+                <div class="exfiltrationInputFields" id="githubFields" style="display: none; margin-top: 12px; padding: 12px; border: 1px solid #e2e8f0; border-radius: 8px; background: #f8fafc;">
                     <div style="margin-bottom: 10px;">
                         <label for="githubToken" style="display: block; color: #5d688c; margin-bottom: 6px;">GitHub Token</label>
                         <input type="text" id="githubToken" placeholder="e.g. github_pat_xxx" style="width: 100%; padding: 6px 10px; border: 1px solid #d1d5db; border-radius: 4px; font-size: 14px;" />
@@ -123,7 +125,7 @@
                     </div>
                 </div>
                 <!-- Discord Fields Container -->
-                <div id="discordFields" style="display: none; margin-top: 12px; padding: 12px; border: 1px solid #e2e8f0; border-radius: 8px; background: #f8fafc;">
+                <div class="exfiltrationInputFields" id="discordFields" style="display: none; margin-top: 12px; padding: 12px; border: 1px solid #e2e8f0; border-radius: 8px; background: #f8fafc;">
                     <div style="margin-bottom: 10px;">
                         <label for="discordChannelId" style="display: block; color: #5d688c; margin-bottom: 6px;">Discord Channel ID</label>
                         <input type="text" id="discordChannelId" placeholder="e.g. 123456789012345678" style="width: 100%; padding: 6px 10px; border: 1px solid #d1d5db; border-radius: 4px; font-size: 14px;" />
@@ -152,7 +154,7 @@
                         Enable DNS Exfiltration
                     </label>
                 </div>
-                <div id="dnsFields" style="display: none; margin-top: 12px; padding: 12px; border: 1px solid #e2e8f0; border-radius: 8px; background: #f8fafc;">
+                <div class="exfiltrationInputFields" id="dnsFields" style="display: none; margin-top: 12px; padding: 12px; border: 1px solid #e2e8f0; border-radius: 8px; background: #f8fafc;">
                     <div style="margin-bottom: 10px;">
                         <label for="ownedDomainName" style="display: block; color: #5d688c; margin-bottom: 6px;">Owned Domain Name</label>
                         <input type="text" id="ownedDomainName" placeholder="e.g. example.com" style="width: 100%; padding: 6px 10px; border: 1px solid #d1d5db; border-radius: 4px; font-size: 14px;" />
@@ -234,6 +236,13 @@ document.getElementById('modifyCustom').addEventListener('change', function() {
         document.getElementById('modifyFileGetContents').checked = false;
     }
 });
+
+function uncheckGroup(){
+    const radios = document.getElementsByName("exfilOption");
+    radios.forEach(radio => radio.checked = false);
+    const inputFields = document.getElementsByClassName("exfiltrationInputFields");
+    Array.from(inputFields).forEach(field => field.style.display = 'none');
+}
 
 function toggleTelegramFields() {
     const exfilOption = document.querySelector('input[name="exfilOption"]:checked');
