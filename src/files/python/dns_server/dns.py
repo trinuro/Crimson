@@ -221,28 +221,7 @@ class ConfigurableResolver(BaseResolver):
             "reply_data": reply_data
         }
 
-        # self.broadcast_fn(event)
-
         message_buffer.append(event)
-
-        # Process DNS packets in batch
-        # Flush DNS packets in queue
-        # current_time = int(datetime.now().timestamp())
-        # if current_time - self.flag_time > self.interval:
-        #     self.flag_time = current_time
-        #     client_ip, client_port = handler.client_address
-
-        #     event = {
-        #         "timestamp": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
-        #         "client": f"{client_ip}:{client_port}",
-        #         "qname": str(req.q.qname),
-        #         "qtype": qtype_name,
-        #         # "message": message,
-        #         "message" : "".join(self.queue),
-        #         "reply_data": reply_data
-        #     }
-        #     self.queue.clear()
-        #     self.broadcast_fn(event)
 
         return reply
 
@@ -259,6 +238,8 @@ def start_dns_server(port, owned_domain:str = "badfrog.tech"):
     dns_server.start_thread()
 
     # Start thread to process event in batches
+    stop_event.clear()
+
     flush_thread = threading.Thread(target=batch_flusher, daemon=True)
     flush_thread.start()
 
@@ -272,8 +253,15 @@ def stop_dns_server():
         dns_server.stop()
         dns_server = None
         server_state["running"] = False
+
+    stop_event.set()
+
     if flush_thread and flush_thread.is_alive():
-        flush_thread.join() # Stop the thread
+        flush_thread.join(timeout = 3) # Stop the thread
+        if flush_thread.is_alive():
+            print("Error: Flush thread did not exit correctly")
+        else:
+            flush_thread = None
 
 
 # --- Web Dashboard Template ---
@@ -382,7 +370,6 @@ HTML_TEMPLATE = """
             if (running) {
                 badge.textContent = `Listening on UDP :${port}`;
                 badge.className = 'status-badge badge-online';
-                document.getElementById('cmd-preview').textContent = `dig @127.0.0.1 -p ${port} example.com`;
             } else {
                 badge.textContent = 'Offline';
                 badge.className = 'status-badge badge-offline';
@@ -435,11 +422,12 @@ HTML_TEMPLATE = """
                     // 2. Visual cue: Restarted successfully
                     badge.textContent = `✓ Restarted successfully (UDP :${data.port})`;
                     badge.className = 'status-badge badge-online';
-                    document.getElementById('cmd-preview').textContent = `dig @127.0.0.1 -p ${data.port} example.com`;
+                    // document.getElementById('cmd-preview').textContent = `dig @127.0.0.1 -p ${data.port} example.com`;
 
                     // Return to the normal status label after 2.5 seconds
                     setTimeout(() => {
                         updateStatusUI(true, data.port);
+                        //fetchStatus();
                     }, 2500);
                 }
             } catch (err) {
