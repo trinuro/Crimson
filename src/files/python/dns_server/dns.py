@@ -260,98 +260,664 @@ HTML_TEMPLATE = """
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Crimson DNS Dashboard</title>
     <style>
-        body { font-family: system-ui, -apple-system, sans-serif; margin: 2rem; background: #f8fafc; color: #1e293b; }
-        .card { background: white; padding: 1.5rem; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); margin-bottom: 1.5rem; }
+        /* ============================================================
+           GLOBAL DARK THEME — security-ops palette
+           ============================================================ */
+        *, *::before, *::after { box-sizing: border-box; }
+
+        :root {
+            color-scheme: dark;
+
+            --bg-page:    #050505;
+            --bg-card:    #161a25;
+            --bg-panel:   #1a1f2e;
+            --bg-input:   #12161f;
+
+            --bd-1:       #2a2e3b;
+            --bd-2:       #252b3b;
+            --bd-3:       #2a3040;
+            --bd-hover:   #3a4155;
+
+            --tx-head:    #e8ecf4;
+            --tx-body:    #a0aec8;
+            --tx-muted:   #6b7a99;
+            --tx-muted-2: #8a9ab5;
+
+            --blue:       #3b82f6;
+            --blue-soft:  #6b8cff;
+            --purple:     #8b5cf6;
+            --purple-soft:#a78bfa;
+            --green:      #10b981;
+            --red:        #dc2626;
+            --amber:      #f59e0b;
+
+            --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas,
+                    "Liberation Mono", "Courier New", monospace;
+        }
+
+        html, body { background-color: #050505 !important; }
+
+        html { min-height: 100%; }
+
+        body {
+            font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+            margin: 0;
+            padding: 2rem 1.5rem 3rem;
+            min-height: 100vh;
+            color: var(--tx-body);
+            -webkit-font-smoothing: antialiased;
+            position: relative;
+        }
+
+        /* Subtle fixed radial glow for depth */
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+            background:
+                radial-gradient(circle at 50% -15%, rgba(59, 130, 246, .09) 0%, transparent 55%),
+                radial-gradient(circle at 88% 112%, rgba(139, 92, 246, .07) 0%, transparent 50%);
+        }
+
+        .dashboard-container {
+            position: relative;
+            z-index: 1;
+            max-width: 1120px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        /* ============================================================
+           CARD SYSTEM
+           ============================================================ */
+        .card {
+            position: relative;
+            background: var(--bg-card);
+            border: 1px solid var(--bd-3);
+            border-radius: 12px;
+            padding: 1.5rem;
+            overflow: hidden;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, .25);
+            transition: border-color .2s ease, box-shadow .2s ease;
+        }
+
+        .card:hover {
+            border-color: var(--bd-hover);
+            box-shadow: 0 8px 28px rgba(0, 0, 0, .45);
+        }
+
+        /* 2px gradient top strip, colour-coded per card */
+        .card::before {
+            content: "";
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 2px;
+            background: linear-gradient(90deg,
+                        transparent 0%,
+                        var(--card-accent, var(--blue)) 30%,
+                        var(--card-accent, var(--blue)) 70%,
+                        transparent 100%);
+            opacity: .9;
+        }
+
+        .card-blue   { --card-accent: var(--blue); }
+        .card-purple { --card-accent: var(--purple); }
+        .card-green  { --card-accent: var(--green); }
+
+        /* Card header: icon + title + subtitle */
+        .card-header {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            margin-bottom: 1.35rem;
+        }
+
+        .card-icon {
+            flex: 0 0 auto;
+            width: 38px;
+            height: 38px;
+            display: grid;
+            place-items: center;
+            border-radius: 9px;
+            color: var(--card-accent, var(--blue));
+            background: rgba(59, 130, 246, .10);
+            border: 1px solid rgba(59, 130, 246, .25);
+        }
+
+        .card-purple .card-icon {
+            background: rgba(139, 92, 246, .10);
+            border-color: rgba(139, 92, 246, .28);
+        }
+
+        .card-green .card-icon {
+            background: rgba(16, 185, 129, .10);
+            border-color: rgba(16, 185, 129, .28);
+        }
+
+        .card-icon svg { display: block; }
+
+        .card-title-group {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+            min-width: 0;
+        }
+
+        .card-title {
+            margin: 0;
+            font-size: 1.05rem;
+            font-weight: 650;
+            letter-spacing: .2px;
+            color: var(--tx-head);
+        }
+
+        .card-subtitle {
+            margin: 0;
+            font-size: .78rem;
+            color: var(--tx-muted);
+            letter-spacing: .2px;
+        }
+
         h1, h2, h3 { margin-top: 0; }
-        .controls, .form-row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
-        input, select { padding: 8px 12px; border: 1px solid #cbd5e1; border-radius: 4px; font-size: 0.95rem; }
-        button { padding: 8px 16px; border: none; border-radius: 4px; font-weight: bold; cursor: pointer; }
-        .btn-start { background: #22c55e; color: white; }
-        .btn-restart { background: #0284c7; color: white; }
-        .btn-stop { background: #ef4444; color: white; }
-        .btn-add { background: #4f46e5; color: white; }
-        .btn-del { background: #fee2e2; color: #b91c1c; border: 1px solid #fca5a5; padding: 4px 8px; cursor: pointer; }
-        .status-badge { padding: 4px 10px; border-radius: 999px; font-size: 0.85rem; font-weight: bold; }
-        .badge-online { background: #dcfce7; color: #15803d; }
-        .badge-offline { background: #fee2e2; color: #b91c1c; }
-        .badge-restarting { background: #fef08a; color: #854d0e; animation: pulse 1s infinite; }
-        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
-        .badge-nxdomain { color: #b91c1c; font-weight: bold; }
-        .badge-noerror { color: #15803d; font-weight: bold; }
-        table { width: 100%; border-collapse: collapse; margin-top: 1rem; }
-        th, td { text-align: left; padding: 10px; border-bottom: 1px solid #e2e8f0; font-family: monospace; font-size: 0.9rem; }
-        th { background: #f1f5f9; font-family: system-ui; }
-        .note { font-size: 0.85rem; color: #64748b; margin-top: 8px; }
-        .instruction { background: #f1f5f9; padding: 10px; border-radius: 4px; font-family: monospace; }
-        .pill { background: #e0e7ff; color: #3730a3; padding: 2px 6px; border-radius: 4px; font-size: 0.8rem; font-weight: bold; }
+
+        /* ============================================================
+           CONTROLS / FORM ROWS
+           ============================================================ */
+        .controls,
+        .form-row {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        /* the <br> inside .controls forces a line break in flex layout */
+        .controls br {
+            flex-basis: 100%;
+            height: 0;
+            margin: 0;
+        }
+
+        label {
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: .5px;
+            color: var(--tx-muted-2);
+            white-space: nowrap;
+        }
+
+        label strong {
+            font-weight: 600;
+            color: var(--tx-muted-2);
+        }
+
+        input,
+        select {
+            padding: 9px 12px;
+            background: var(--bg-input);
+            border: 1px solid var(--bd-3);
+            border-radius: 7px;
+            color: var(--tx-head);
+            font-size: .9rem;
+            font-family: inherit;
+            outline: none;
+            transition: border-color .15s ease, box-shadow .15s ease, background .15s ease;
+        }
+
+        input::placeholder { color: #4a5570; }
+
+        input:hover,
+        select:hover { border-color: var(--bd-hover); }
+
+        input:focus,
+        select:focus {
+            border-color: var(--blue);
+            background: #161b28;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, .16);
+        }
+
+        select {
+            appearance: none;
+            -webkit-appearance: none;
+            padding-right: 32px;
+            background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%238a9ab5' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 10px center;
+            cursor: pointer;
+        }
+
+        /* width fixes (originals carried tiny inline widths) */
+        #port         { width: 100px !important; }
+        #owned_domain { width: 200px !important; }
+
+        /* record form: let the text fields breathe */
+        .form-row input[type="text"] {
+            flex: 1 1 180px;
+            min-width: 140px;
+        }
+
+        #rec-ttl { flex: 0 0 auto; }
+
+        /* Status line inside .controls */
+        .controls > span {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: .5px;
+            color: var(--tx-muted-2);
+        }
+
+        /* ============================================================
+           BUTTONS
+           ============================================================ */
+        button {
+            font-family: inherit;
+            padding: 9px 18px;
+            border: 1px solid transparent;
+            border-radius: 7px;
+            font-size: .875rem;
+            font-weight: 600;
+            letter-spacing: .2px;
+            cursor: pointer;
+            transition: filter .15s ease, transform .15s ease, box-shadow .15s ease;
+        }
+
+        button:hover:not(:disabled) {
+            filter: brightness(1.15);
+            transform: translateY(-1px);
+        }
+
+        button:active:not(:disabled) {
+            filter: brightness(.92);
+            transform: translateY(0);
+        }
+
+        button:disabled {
+            opacity: .55;
+            cursor: not-allowed;
+        }
+
+        button:focus-visible {
+            outline: 2px solid var(--blue-soft);
+            outline-offset: 2px;
+        }
+
+        .btn-start {
+            background: linear-gradient(180deg, #10b981 0%, #0d9668 100%);
+            border-color: rgba(16, 185, 129, .55);
+            color: #04140d;
+            box-shadow: 0 2px 10px rgba(16, 185, 129, .18);
+        }
+
+        .btn-restart {
+            background: linear-gradient(180deg, #3b82f6 0%, #2563eb 100%);
+            border-color: rgba(59, 130, 246, .55);
+            color: #ffffff;
+            box-shadow: 0 2px 10px rgba(59, 130, 246, .18);
+        }
+
+        .btn-stop {
+            background: linear-gradient(180deg, #dc2626 0%, #8b0000 100%);
+            border-color: rgba(220, 38, 38, .55);
+            color: #ffffff;
+            box-shadow: 0 2px 10px rgba(220, 38, 38, .18);
+        }
+
+        .btn-add {
+            background: linear-gradient(180deg, #8b5cf6 0%, #6d28d9 100%);
+            border-color: rgba(139, 92, 246, .55);
+            color: #ffffff;
+            box-shadow: 0 2px 10px rgba(139, 92, 246, .18);
+        }
+
+        .btn-del {
+            background: rgba(220, 38, 38, .12);
+            border: 1px solid rgba(220, 38, 38, .35);
+            color: #f87171;
+            padding: 5px 12px;
+            font-size: .78rem;
+            font-weight: 600;
+        }
+
+        .btn-del:hover:not(:disabled) {
+            background: rgba(220, 38, 38, .20);
+            border-color: rgba(220, 38, 38, .6);
+        }
+
+        /* ============================================================
+           STATUS BADGES  (classNames set directly by JS — must match)
+           ============================================================ */
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 5px 12px;
+            border-radius: 999px;
+            font-size: .78rem;
+            font-weight: 600;
+            letter-spacing: .3px;
+            text-transform: none;
+            white-space: nowrap;
+            border: 1px solid transparent;
+            transition: background .2s ease, color .2s ease, border-color .2s ease;
+        }
+
+        .status-badge::before {
+            content: "";
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: currentColor;
+            box-shadow: 0 0 8px currentColor;
+            flex: 0 0 auto;
+        }
+
+        .badge-online {
+            background: rgba(16, 185, 129, .12);
+            border-color: rgba(16, 185, 129, .35);
+            color: #34d399;
+        }
+
+        .badge-offline {
+            background: rgba(220, 38, 38, .12);
+            border-color: rgba(220, 38, 38, .32);
+            color: #f87171;
+        }
+
+        .badge-restarting {
+            background: rgba(245, 158, 11, .12);
+            border-color: rgba(245, 158, 11, .35);
+            color: #fbbf24;
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50%      { opacity: .45; }
+        }
+
+        /* ============================================================
+           NOTES / CODE / PILLS
+           ============================================================ */
+        .note {
+            font-size: .8rem;
+            line-height: 1.6;
+            color: var(--tx-muted);
+            margin-top: 12px;
+        }
+
+        .note strong { color: var(--tx-muted-2); font-weight: 600; }
+
+        code {
+            font-family: var(--mono);
+            font-size: .85em;
+            padding: 1px 6px;
+            border-radius: 4px;
+            background: var(--bg-input);
+            border: 1px solid var(--bd-3);
+            color: var(--blue-soft);
+        }
+
+        .instruction {
+            background: var(--bg-panel);
+            border: 1px solid var(--bd-3);
+            padding: 10px 12px;
+            border-radius: 8px;
+            font-family: var(--mono);
+            font-size: .82rem;
+            color: var(--tx-body);
+        }
+
+        .pill {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 5px;
+            font-size: .72rem;
+            font-weight: 700;
+            letter-spacing: .5px;
+            background: rgba(139, 92, 246, .14);
+            border: 1px solid rgba(139, 92, 246, .30);
+            color: var(--purple-soft);
+        }
+
+        /* ============================================================
+           TABLES
+           ============================================================ */
+        .table-wrap {
+            margin-top: 1rem;
+            overflow-x: auto;
+            border: 1px solid var(--bd-2);
+            border-radius: 8px;
+            background: var(--bg-input);
+        }
+
+        .table-wrap--scroll {
+            max-height: 460px;
+            overflow-y: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 0;
+        }
+
+        th, td {
+            text-align: left;
+            padding: 11px 14px;
+            border-bottom: 1px solid var(--bd-2);
+            font-family: var(--mono);
+            font-size: .84rem;
+            color: var(--tx-body);
+            vertical-align: middle;
+        }
+
+        th {
+            position: sticky;
+            top: 0;
+            z-index: 2;
+            background: #12161f;
+            font-family: system-ui, -apple-system, sans-serif;
+            font-size: .72rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: .6px;
+            color: var(--tx-muted-2);
+            border-bottom: 1px solid var(--bd-3);
+            white-space: nowrap;
+        }
+
+        tbody tr { transition: background .15s ease; }
+        tbody tr:hover { background: rgba(59, 130, 246, .05); }
+        tbody tr:last-child td { border-bottom: none; }
+
+        td strong {
+            color: var(--tx-head);
+            font-weight: 600;
+        }
+
+        /* Log table accents */
+        #log-body td:first-child { color: var(--tx-muted); white-space: nowrap; }
+        #log-body td:nth-child(2) { color: var(--blue-soft); }
+        #log-body td:last-child { color: var(--tx-body); word-break: break-word; }
+
+        /* ============================================================
+           SCROLLBARS (GitHub dark)
+           ============================================================ */
+        ::-webkit-scrollbar { width: 10px; height: 10px; }
+        ::-webkit-scrollbar-track { background: #0d1117; }
+        ::-webkit-scrollbar-thumb {
+            background: #30363d;
+            border-radius: 6px;
+            border: 2px solid #0d1117;
+        }
+        ::-webkit-scrollbar-thumb:hover { background: #3f4650; }
+
+        /* ============================================================
+           RESPONSIVE
+           ============================================================ */
+        @media (max-width: 768px) {
+            body { padding: 1rem .75rem 2rem; }
+
+            .dashboard-container { gap: 1rem; }
+
+            .card { padding: 1.15rem; }
+
+            .controls,
+            .form-row {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .controls br { display: none; }
+
+            .controls > span { justify-content: flex-start; }
+
+            input,
+            select,
+            .form-row input[type="text"],
+            #port,
+            #owned_domain {
+                width: 100% !important;
+                flex: 1 1 auto;
+            }
+
+            button { width: 100%; }
+
+            .btn-del { width: auto; }
+
+            .card-header { gap: 10px; }
+        }
     </style>
 </head>
 <body>
-    <div class="card">
-        <h1>Crimson DNS Server</h1>
-        <div class="controls">
-            <label for="port"><strong>UDP Port:</strong></label>
-            <input type="number" id="port" value="53" min="1" max="65535" style="width: 90px;">
-            <label for="owned_domain"><strong>Selected Domain:</strong></label>
-            <input type="text" id="owned_domain" value="badfrog.tech" style="width: 90px;"><br>
-            <button class="btn-start" onclick="startServer()">Start</button>
-            <button class="btn-restart" onclick="restartServer()">Restart</button>
-            <button class="btn-stop" onclick="stopServer()">Stop</button>
-            <span>Status: <span id="status-badge" class="status-badge badge-offline">Offline</span></span>
+    <div class="dashboard-container">
+
+        <!-- ============ SERVER CONTROL ============ -->
+        <div class="card card-blue">
+            <div class="card-header">
+                <div class="card-icon" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none"
+                         stroke="currentColor" stroke-width="2"
+                         stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="2" y="2" width="20" height="8" rx="2"/>
+                        <rect x="2" y="14" width="20" height="8" rx="2"/>
+                        <line x1="6" y1="6" x2="6.01" y2="6"/>
+                        <line x1="6" y1="18" x2="6.01" y2="18"/>
+                    </svg>
+                </div>
+                <div class="card-title-group">
+                    <h1 class="card-title">Crimson DNS Server</h1>
+                    <p class="card-subtitle">Authoritative resolver &middot; UDP listener control</p>
+                </div>
+            </div>
+
+            <div class="controls">
+                <label for="port"><strong>UDP Port:</strong></label>
+                <input type="number" id="port" value="53" min="1" max="65535" style="width: 90px;">
+                <label for="owned_domain"><strong>Selected Domain:</strong></label>
+                <input type="text" id="owned_domain" value="badfrog.tech" style="width: 90px;"><br>
+                <button class="btn-start" onclick="startServer()">Start</button>
+                <button class="btn-restart" onclick="restartServer()">Restart</button>
+                <button class="btn-stop" onclick="stopServer()">Stop</button>
+                <span>Status: <span id="status-badge" class="status-badge badge-offline">Offline</span></span>
+            </div>
+
+            <p class="note">
+                Note: Port 53 requires administrator/root privileges. If running without root, use a higher port like <code>5353</code> or <code>8053</code>.
+            </p>
         </div>
-        <p class="note">
-            Note: Port 53 requires administrator/root privileges. If running without root, use a higher port like <code>5353</code> or <code>8053</code>.
-        </p>
-    </div>
 
-    <!-- Custom Records Section -->
-    <div class="card">
-        <h3>Custom DNS Records (Default: Returns No Records / NXDOMAIN)</h3>
-        <p class="note" style="margin-bottom: 12px;">
-            <strong>Lifecycle Notice:</strong> Custom DNS records will be loaded into memory when the server <strong>starts or restarts</strong>.
-        </p>
-        <form class="form-row" onsubmit="addRecord(event)">
-            <input type="text" id="rec-domain" placeholder="Domain (e.g. example.com)" required>
-            <select id="rec-type">
-                <option value="A">A (IPv4)</option>
-                <option value="CNAME">CNAME (Alias)</option>
-                <option value="TXT">TXT (Text)</option>
-            </select>
-            <input type="text" id="rec-value" placeholder="Value (e.g. 192.168.1.10)" required>
-            <input type="number" id="rec-ttl" placeholder="TTL" value="60" style="width: 70px;">
-            <button type="submit" class="btn-add">+ Add Record</button>
-        </form>
+        <!-- ============ CUSTOM RECORDS ============ -->
+        <div class="card card-purple">
+            <div class="card-header">
+                <div class="card-icon" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none"
+                         stroke="currentColor" stroke-width="2"
+                         stroke-linecap="round" stroke-linejoin="round">
+                        <ellipse cx="12" cy="5" rx="9" ry="3"/>
+                        <path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/>
+                        <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/>
+                    </svg>
+                </div>
+                <div class="card-title-group">
+                    <h3 class="card-title">Custom DNS Records</h3>
+                    <p class="card-subtitle">Default behaviour: no records &rarr; NXDOMAIN</p>
+                </div>
+            </div>
 
-        <table>
-            <thead>
-                <tr>
-                    <th>Domain</th>
-                    <th>Type</th>
-                    <th>Value</th>
-                    <th>TTL</th>
-                    <th>Action</th>
-                </tr>
-            </thead>
-            <tbody id="records-body"></tbody>
-        </table>
-    </div>
+            <p class="note" style="margin-bottom: 12px;">
+                <strong>Lifecycle Notice:</strong> Custom DNS records will be loaded into memory when the server <strong>starts or restarts</strong>.
+            </p>
 
-    <!-- Real-time and Historical Logs Section -->
-    <div class="card">
-        <h3>DNS Queries & Responses</h3>
-        <small style="color: #64748b;">Previous history loaded from <code>dns_requests.log</code>; new requests appear live.</small>
-        <table>
-            <thead>
-                <tr>
-                    <th>Timestamp</th>
-                    <th>Client (IP:Port)</th>
-                    <th>Message</th>
-                </tr>
-            </thead>
-            <tbody id="log-body"></tbody>
-        </table>
+            <form class="form-row" onsubmit="addRecord(event)">
+                <input type="text" id="rec-domain" placeholder="Domain (e.g. example.com)" required>
+                <select id="rec-type">
+                    <option value="A">A (IPv4)</option>
+                    <option value="CNAME">CNAME (Alias)</option>
+                    <option value="TXT">TXT (Text)</option>
+                </select>
+                <input type="text" id="rec-value" placeholder="Value (e.g. 192.168.1.10)" required>
+                <input type="number" id="rec-ttl" placeholder="TTL" value="60" style="width: 70px;">
+                <button type="submit" class="btn-add">+ Add Record</button>
+            </form>
+
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Domain</th>
+                            <th>Type</th>
+                            <th>Value</th>
+                            <th>TTL</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="records-body"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- ============ LOGS ============ -->
+        <div class="card card-green">
+            <div class="card-header">
+                <div class="card-icon" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none"
+                         stroke="currentColor" stroke-width="2"
+                         stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="4 17 10 11 4 5"/>
+                        <line x1="12" y1="19" x2="20" y2="19"/>
+                    </svg>
+                </div>
+                <div class="card-title-group">
+                    <h3 class="card-title">DNS Queries &amp; Responses</h3>
+                    <p class="card-subtitle">Previous history loaded from <code>dns_requests.log</code>; new requests appear live.</p>
+                </div>
+            </div>
+
+            <div class="table-wrap table-wrap--scroll">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Timestamp</th>
+                            <th>Client (IP:Port)</th>
+                            <th>Message</th>
+                        </tr>
+                    </thead>
+                    <tbody id="log-body"></tbody>
+                </table>
+            </div>
+        </div>
+
     </div>
 
     <script>
