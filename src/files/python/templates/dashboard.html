@@ -1085,7 +1085,9 @@ body {
                     <p class="card-sub">Download the compiled extension binary.</p>
                 </div>
             </div>
-            <a href="/download-extension" class="btn btn-danger">
+            <p id="download-error" class="card-error" role="alert" hidden></p>
+            
+            <a href="/download-extension" class="btn btn-danger" id="download-ext">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
                     <polyline points="7 10 12 15 17 10"/>
@@ -1093,6 +1095,7 @@ body {
                 </svg>
                 Download Extension
             </a>
+            
         </div>
 
         <!-- ============ Test Extension ============ -->
@@ -1162,6 +1165,48 @@ body {
 </div>
 
 <script>
+document.getElementById('download-ext').addEventListener('click', async (e) => {
+  e.preventDefault();
+  const errEl = document.getElementById('download-error');
+  errEl.hidden = true;
+
+  let res;
+  try {
+    res = await fetch('/download-extension', {
+      credentials: 'same-origin',
+      headers: { 'Accept': 'application/json, application/octet-stream' },
+    });
+  } catch {
+    return showError('Network error — please try again.');
+  }
+
+  // Auth redirect (login_required) shows up here as a 200 HTML response
+  if (res.redirected && res.url.includes('/login')) {
+    window.location.href = res.url;
+    return;
+  }
+
+  if (!res.ok) {
+    const data = await res.json().catch(() => ({}));
+    return showError(data.output || `Download failed (${res.status})`);
+  }
+
+  const blob = await res.blob();
+  const url  = URL.createObjectURL(blob);
+  const a    = Object.assign(document.createElement('a'), {
+    href: url, download: 'crimson.so'
+  });
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+
+  function showError(msg) {
+    errEl.textContent = msg;
+    errEl.hidden = false;
+  }
+});
+
 // Make modify functions options mutually exclusive
 document.getElementById('modifyFileGetContents').addEventListener('change', function() {
     if (this.checked) {

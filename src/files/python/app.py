@@ -302,7 +302,10 @@ def generate_extension():
 @app.route('/download-extension')
 @login_required
 def download_extension():
-    return send_file('/tmp/extensions/crimson.so', as_attachment=True)
+    try:
+        return send_file('/tmp/extensions/crimson.so', as_attachment=True)
+    except FileNotFoundError:
+        return {'status': 'error', 'output':"File not found. Have you generated the extension yet?"}, 404
 
 @app.route('/test-extension')
 @login_required
@@ -319,8 +322,9 @@ def api_restart_apache():
         result = subprocess.run(['apachectl', '-k', 'graceful'], 
                                 capture_output=True, text=True, timeout=10)
         sleep(0.5)
-
-        if(requests.get("http://localhost").status_code != 200):
+        try:
+            requests.get("http://localhost")
+        except Exception as e:
             result = subprocess.run(['apachectl', '-k', 'graceful'], 
                                 capture_output=True, text=True, timeout=10)
             

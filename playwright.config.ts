@@ -74,7 +74,7 @@ export default defineConfig({
 
   /* Run your local dev server before starting the tests */
   webServer: {
-    command: 'docker compose up',
+    command: 'docker compose up --build',
     url: 'http://localhost:5000',
     timeout: 300 * 1000, // 5 minutes instead of default 60s
     reuseExistingServer: !process.env.CI,

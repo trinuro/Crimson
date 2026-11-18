@@ -17,7 +17,7 @@ test("Google Sheets Exfiltration (RCE, Without Debugging)", async({page, request
   );
 
   await page.goto('http://localhost:5000/test-extension');
-  await page.getByRole('button', { name: 'Choose File' }).setInputFiles(path.resolve(__dirname, '../playwright/test.php'));
+  await page.getByRole('button', { name: 'Select PHP File(s)' }).setInputFiles(path.resolve(__dirname, '../playwright/test.php'));
   await page.getByRole('button', { name: 'Upload PHP Files' }).click();
   await page.getByRole('button', { name: 'Restart Apache' }).click();
   await page.waitForTimeout(3000);
@@ -67,7 +67,7 @@ test("Google Sheets Exfiltration (Silent Mode, Without Debugging)", async({page,
   );
 
   await page.goto('http://localhost:5000/test-extension');
-  await page.getByRole('button', { name: 'Choose File' }).setInputFiles(path.resolve(__dirname, '../playwright/test.php'));
+  await page.getByRole('button', { name: 'Select PHP File(s)' }).setInputFiles(path.resolve(__dirname, '../playwright/test.php'));
   await page.getByRole('button', { name: 'Upload PHP Files' }).click();
   await page.getByRole('button', { name: 'Restart Apache' }).click();
   await page.waitForTimeout(3000);
