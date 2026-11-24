@@ -3,49 +3,459 @@
 {% block title %}Telegram Setup Info{% endblock %}
 
 {% block content %}
-<div style="max-width: 920px; margin: 40px auto; padding: 0 20px;">
-    <div style="background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 28px; box-shadow: 0 8px 18px rgba(19, 23, 36, 0.06);">
-        <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 18px;">
-            <h1 style="font-size: 28px; color: #2f3e65; margin: 0;">Telegram Setup Guide</h1>
-            <a href="/dashboard" style="text-decoration: none;">
-                <button type="button" style="background: #3b82f6; border: none; color: #fff; width: auto; padding: 10px 16px; border-radius: 6px; cursor: pointer;">Back to Dashboard</button>
-            </a>
-        </div>
+<style>
+    /* ============================================================
+       Crimson Security-Ops — dark canvas + warm accent layer
+       ============================================================ */
 
-        <p style="color: #5d688c; margin: 0 0 22px 0;">
-            Follow these steps to create a Telegram bot and collect the chat details needed by the extension builder.
-        </p>
+    :root,
+    html,
+    body {
+        color-scheme: dark;
+    }
 
-        <ol style="color: #374151; padding-left: 20px; margin: 0 0 16px 0; line-height: 1.6;">
-            <li style="margin-bottom: 14px;">
-                Open Telegram and start a chat with <strong>BotFather</strong>.
-                <div style="margin-top: 10px;">
-                    <img src="{{ url_for('static', filename='images/telegramexfil1.png') }}" alt="BotFather chat" style="max-width: 100%; border: 1px solid #e5e7eb; border-radius: 8px;">
+    :root {
+        /* Surfaces */
+        --surface:       #161a25;
+        --panel:         #1a1f2e;
+        --input-bg:      #12161f;
+
+        /* Borders */
+        --border:        #2a2e3b;
+        --border-soft:   #252b3b;
+        --border-strong: #2a3040;
+        --border-hover:  #3a4155;
+
+        /* Text */
+        --text-heading:  #e8ecf4;
+        --text-body:     #a0aec8;
+        --text-muted:    #6b7a99;
+        --text-muted-2:  #8a9ab5;
+
+        /* Warm accents — the Crimson signature */
+        --accent-red:      #dc2626;
+        --accent-red-2:    #ef4444;
+        --accent-red-soft: #fca5a5;
+        --accent-orange:   #f97316;
+        --accent-amber:    #f59e0b;
+        --accent-glow:     rgba(220,38,38,.12);
+        --accent-glow-2:   rgba(249,115,22,.08);
+        --accent-ring:     rgba(239,68,68,.20);
+        --accent-border:   rgba(239,68,68,.40);
+
+        /* Errors — intentionally distinct from brand accent */
+        --error: #f85149;
+    }
+
+    html,
+    body {
+        background-color: #0d1117 !important;
+    }
+
+    body {
+        margin: 0;
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        gap: 28px;
+        padding: 40px 20px;
+        box-sizing: border-box;
+
+        background-image:
+            linear-gradient(rgba(220,38,38,.030) 1px, transparent 1px),
+            linear-gradient(90deg, rgba(220,38,38,.030) 1px, transparent 1px),
+            radial-gradient(60% 45% at 50% 0%,   rgba(220,38,38,.12) 0%, transparent 70%),
+            radial-gradient(50% 40% at 85% 100%, rgba(249,115,22,.08) 0%, transparent 70%);
+        background-size: 44px 44px, 44px 44px, auto, auto;
+        background-attachment: fixed;
+
+        font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+        font-size: 14px;
+        line-height: 1.5;
+        letter-spacing: 0.005em;
+        color: var(--text-body);
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+        text-rendering: optimizeLegibility;
+        font-optical-sizing: auto;
+    }
+
+    input, button, select, textarea {
+        font: inherit;
+    }
+
+    /* ---------- Layout wrapper (positioning only) ---------- */
+
+    .crimson-doc {
+        position: relative;
+        z-index: 1;
+        width: 100%;
+        max-width: 920px;
+        margin: 0 auto;
+        box-sizing: border-box;
+    }
+
+    /* ---------- Card ---------- */
+
+    .crimson-card {
+        position: relative;
+        overflow: hidden;
+        box-sizing: border-box;
+        background: var(--panel);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        box-shadow: 0 4px 20px rgba(0,0,0,.25);
+        transition: border-color .2s ease, box-shadow .2s ease;
+    }
+
+    .crimson-card::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 2px;
+        background: linear-gradient(90deg, #dc2626, #ef4444 40%, #f97316 75%, #f59e0b 100%);
+    }
+
+    .crimson-card:hover {
+        border-color: var(--border-hover);
+        box-shadow: 0 6px 26px rgba(0,0,0,.35);
+    }
+
+    .crimson-card__body {
+        padding: 28px;
+    }
+
+    /* ---------- Header row ---------- */
+
+    .crimson-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-bottom: 18px;
+    }
+
+    .crimson-head__title {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-width: 0;
+    }
+
+    .crimson-head__icon {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex: 0 0 auto;
+        width: 38px;
+        height: 38px;
+        border-radius: 10px;
+        background: radial-gradient(circle at 30% 30%, rgba(249,115,22,.25), rgba(220,38,38,.12));
+        border: 1px solid var(--accent-border);
+        color: var(--accent-red-soft);
+        box-shadow: 0 0 0 4px rgba(220,38,38,.06), 0 8px 24px rgba(220,38,38,.25);
+    }
+
+    .crimson-h1 {
+        margin: 0;
+        font-size: 24px;
+        line-height: 1.2;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        color: var(--text-heading);
+    }
+
+    /* ---------- Primary button ---------- */
+
+    .crimson-back {
+        display: inline-flex;
+        text-decoration: none;
+    }
+
+    .crimson-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 16px;
+        border-radius: 8px;
+        border: 1px solid var(--accent-border);
+        background: linear-gradient(180deg, #ef4444, #b91c1c);
+        color: #ffffff;
+        font-size: 13px;
+        font-weight: 600;
+        letter-spacing: .3px;
+        cursor: pointer;
+        box-shadow: 0 4px 14px rgba(220,38,38,.30);
+        transition: filter .2s ease, transform .2s ease, box-shadow .2s ease;
+    }
+
+    .crimson-btn:hover {
+        filter: brightness(1.15);
+        transform: translateY(-1px);
+        box-shadow: 0 6px 20px rgba(220,38,38,.42);
+    }
+
+    .crimson-btn:active {
+        filter: brightness(.95);
+        transform: translateY(0);
+    }
+
+    .crimson-btn:focus-visible {
+        outline: none;
+        box-shadow: 0 0 0 3px var(--accent-ring);
+    }
+
+    /* ---------- Copy ---------- */
+
+    .crimson-lead {
+        margin: 0 0 22px 0;
+        color: var(--text-body);
+        font-size: 14px;
+    }
+
+    .crimson-steps {
+        margin: 0 0 18px 0;
+        padding-left: 22px;
+        color: var(--text-body);
+        line-height: 1.65;
+    }
+
+    .crimson-steps > li {
+        margin-bottom: 16px;
+        padding-left: 4px;
+    }
+
+    .crimson-steps > li::marker {
+        color: var(--accent-red-2);
+        font-weight: 600;
+    }
+
+    .crimson-steps ul {
+        margin-top: 8px;
+        padding-left: 20px;
+    }
+
+    .crimson-steps ul li::marker {
+        color: var(--accent-orange);
+    }
+
+    .crimson-steps strong {
+        color: var(--text-heading);
+        font-weight: 600;
+    }
+
+    .crimson-card p code,
+    .crimson-card li code {
+        font-family: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace;
+        font-size: 12.5px;
+        letter-spacing: .01em;
+        padding: 1px 6px;
+        border-radius: 4px;
+        background: var(--input-bg);
+        border: 1px solid var(--border-strong);
+        color: var(--accent-red-soft);
+        word-break: break-word;
+    }
+
+    /* ---------- Terminal / code blocks ---------- */
+
+    .crimson-code {
+        margin: 0 0 20px 0;
+        background: #0d1117;
+        border: 1px solid var(--border-strong);
+        border-radius: 8px;
+        overflow: hidden;
+        box-shadow: 0 4px 20px rgba(0,0,0,.25);
+    }
+
+    .crimson-code__bar {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        padding: 9px 12px;
+        background: #161b22;
+        border-bottom: 1px solid #21262d;
+    }
+
+    .crimson-code__dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        flex: 0 0 auto;
+    }
+
+    .crimson-code__dot--red   { background: #f85149; }
+    .crimson-code__dot--amber { background: #f59e0b; }
+    .crimson-code__dot--green { background: #3fb950; }
+
+    .crimson-code__label {
+        margin-left: 8px;
+        font-family: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace;
+        font-size: 11px;
+        letter-spacing: 1.2px;
+        text-transform: uppercase;
+        color: var(--text-muted);
+    }
+
+    .crimson-code pre {
+        margin: 0;
+        padding: 16px;
+        overflow-x: auto;
+        font-family: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace;
+        font-size: 12.5px;
+        line-height: 1.65;
+        letter-spacing: .01em;
+        color: #c9d1d9;
+    }
+
+    .crimson-code pre code {
+        background: none;
+        border: 0;
+        padding: 0;
+        color: inherit;
+        font-size: inherit;
+    }
+
+    .crimson-code pre::-webkit-scrollbar {
+        height: 10px;
+    }
+
+    .crimson-code pre::-webkit-scrollbar-track {
+        background: #0d1117;
+    }
+
+    .crimson-code pre::-webkit-scrollbar-thumb {
+        background: #30363d;
+        border-radius: 6px;
+    }
+
+    .crimson-code pre::-webkit-scrollbar-thumb:hover {
+        background: #3a4155;
+    }
+
+    /* ---------- Screenshots ---------- */
+
+    .crimson-shot {
+        margin-top: 10px;
+    }
+
+    .crimson-shot img {
+        display: block;
+        max-width: 100%;
+        border: 1px solid var(--border-strong);
+        border-radius: 8px;
+        box-shadow: 0 4px 20px rgba(0,0,0,.25);
+    }
+
+    /* ---------- Responsive (padding + type scale only) ---------- */
+
+    @media (max-width: 640px) {
+        body {
+            padding: 24px 14px;
+        }
+
+        .crimson-card__body {
+            padding: 20px 16px;
+        }
+
+        .crimson-h1 {
+            font-size: 20px;
+        }
+    }
+</style>
+
+<div class="crimson-doc">
+    <div class="crimson-card">
+        <div class="crimson-card__body">
+
+            <div class="crimson-head">
+                <div class="crimson-head__title">
+                    <span class="crimson-head__icon" aria-hidden="true">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24"
+                             fill="none" stroke="currentColor" stroke-width="2"
+                             stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M22 2L11 13"></path>
+                            <path d="M22 2l-7 20-4-9-9-4 20-7z"></path>
+                        </svg>
+                    </span>
+                    <h1 class="crimson-h1">Telegram Setup Guide</h1>
                 </div>
-            </li>
-            <li style="margin-bottom: 14px;">Create a new bot by running the command below.</li>
-        </ol>
 
-        <pre style="margin: 0 0 20px 0; background: #0f172a; color: #e2e8f0; border-radius: 8px; padding: 16px; overflow-x: auto;"><code>/newbot
-</code></pre>
+                <a href="/dashboard" class="crimson-back">
+                    <button type="button" class="crimson-btn">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
+                             fill="none" stroke="currentColor" stroke-width="2"
+                             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M19 12H5"></path>
+                            <path d="M12 19l-7-7 7-7"></path>
+                        </svg>
+                        Back to Dashboard
+                    </button>
+                </a>
+            </div>
 
-        <ol start="3" style="color: #374151; padding-left: 20px; margin: 0 0 16px 0; line-height: 1.6;">
-            <li style="margin-bottom: 14px;">Set a display name and a unique username. Save the generated bot token.</li>
-            <li style="margin-bottom: 14px;">
-                Start a chat with your new bot and send any message.
-                <div style="margin-top: 10px;">
-                    <img src="{{ url_for('static', filename='images/telegramexfil2.png') }}" alt="Chat with created Telegram bot" style="max-width: 100%; border: 1px solid #e5e7eb; border-radius: 8px;">
+            <p class="crimson-lead">
+                Follow these steps to create a Telegram bot and collect the chat details needed by the extension builder.
+            </p>
+
+            <ol class="crimson-steps">
+                <li>
+                    Open Telegram and start a chat with <strong>BotFather</strong>.
+                    <div class="crimson-shot">
+                        <img src="{{ url_for('static', filename='images/telegramexfil1.png') }}" alt="BotFather chat">
+                    </div>
+                </li>
+                <li>Create a new bot by running the command below.</li>
+            </ol>
+
+            <div class="crimson-code">
+                <div class="crimson-code__bar">
+                    <span class="crimson-code__dot crimson-code__dot--red" aria-hidden="true"></span>
+                    <span class="crimson-code__dot crimson-code__dot--amber" aria-hidden="true"></span>
+                    <span class="crimson-code__dot crimson-code__dot--green" aria-hidden="true"></span>
+                    <span class="crimson-code__label">botfather</span>
                 </div>
-            </li>
-            <li style="margin-bottom: 14px;">Retrieve updates to find the chat ID using this command.</li>
-        </ol>
-
-        <pre style="margin: 0 0 16px 0; background: #f8fafc; color: #111827; border: 1px solid #e2e8f0; border-radius: 8px; padding: 14px; overflow-x: auto;"><code>curl https://api.telegram.org/bot&lt;yourtoken&gt;/getUpdates | jq .
+<pre><code>/newbot
 </code></pre>
+            </div>
 
-        <p style="color: #5d688c; margin: 0 0 10px 0;">Example response:</p>
+            <ol start="3" class="crimson-steps">
+                <li>Set a display name and a unique username. Save the generated bot token.</li>
+                <li>
+                    Start a chat with your new bot and send any message.
+                    <div class="crimson-shot">
+                        <img src="{{ url_for('static', filename='images/telegramexfil2.png') }}" alt="Chat with created Telegram bot">
+                    </div>
+                </li>
+                <li>Retrieve updates to find the chat ID using this command.</li>
+            </ol>
 
-        <pre style="margin: 0 0 20px 0; background: #0f172a; color: #e2e8f0; border-radius: 8px; padding: 16px; overflow-x: auto;"><code>{
+            <div class="crimson-code">
+                <div class="crimson-code__bar">
+                    <span class="crimson-code__dot crimson-code__dot--red" aria-hidden="true"></span>
+                    <span class="crimson-code__dot crimson-code__dot--amber" aria-hidden="true"></span>
+                    <span class="crimson-code__dot crimson-code__dot--green" aria-hidden="true"></span>
+                    <span class="crimson-code__label">get-updates</span>
+                </div>
+<pre><code>curl https://api.telegram.org/bot&lt;yourtoken&gt;/getUpdates | jq .
+</code></pre>
+            </div>
+
+            <p class="crimson-lead">Example response:</p>
+
+            <div class="crimson-code">
+                <div class="crimson-code__bar">
+                    <span class="crimson-code__dot crimson-code__dot--red" aria-hidden="true"></span>
+                    <span class="crimson-code__dot crimson-code__dot--amber" aria-hidden="true"></span>
+                    <span class="crimson-code__dot crimson-code__dot--green" aria-hidden="true"></span>
+                    <span class="crimson-code__label">json</span>
+                </div>
+<pre><code>{
   "ok": true,
   "result": [
     {
@@ -72,11 +482,14 @@
   ]
 }
 </code></pre>
+            </div>
 
-        <ol start="6" style="color: #374151; padding-left: 20px; margin: 0; line-height: 1.6;">
-            <li>The <code>chat.id</code> value is your Telegram Chat ID (example: <code>684358481</code>).</li>
-            <li>Paste the <strong>Telegram Chat ID</strong> and <strong>Telegram Bot Token</strong> into the dashboard fields.</li>
-        </ol>
+            <ol start="6" class="crimson-steps" style="margin-bottom: 0;">
+                <li>The <code>chat.id</code> value is your Telegram Chat ID (example: <code>684358481</code>).</li>
+                <li>Paste the <strong>Telegram Chat ID</strong> and <strong>Telegram Bot Token</strong> into the dashboard fields.</li>
+            </ol>
+
+        </div>
     </div>
 </div>
 

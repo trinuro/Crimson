@@ -1037,7 +1037,10 @@ body {
             <!-- GitHub Fields Container -->
             <div class="exfiltrationInputFields" id="githubFields" style="display: none;">
                 <div class="field">
-                    <label class="field-label" for="githubToken">GitHub Token</label>
+                    <div class="field-head">
+                        <label class="field-label" for="githubToken">GitHub Token</label>
+                        <button type="button" onclick="window.location.href='/githubinfo'" title="GitHub setup info" aria-label="Telegram setup info" class="info-btn">i</button>
+                    </div>
                     <input class="input" type="text" id="githubToken" placeholder="e.g. github_pat_xxx" />
                 </div>
                 <div class="field">
@@ -1053,7 +1056,11 @@ body {
             <!-- Discord Fields Container -->
             <div class="exfiltrationInputFields" id="discordFields" style="display: none;">
                 <div class="field">
-                    <label class="field-label" for="discordChannelId">Discord Channel ID</label>
+                    <div class="field-head">
+                        <label class="field-label" for="discordChannelId">Discord Channel ID</label>
+                        <button type="button" onclick="window.location.href='/discordinfo'" title="Discord setup info" aria-label="Telegram setup info" class="info-btn">i</button>
+                    </div>
+                    
                     <input class="input" type="text" id="discordChannelId" placeholder="e.g. 123456789012345678" />
                 </div>
                 <div class="field">
@@ -1238,7 +1245,7 @@ body {
                 </div>
                 <div>
                     <h2 class="card-title">Communicate with Server</h2>
-                    <p class="card-sub">Send a test request to the target host and inspect the response. The backend performs the HTTP call with <code>requests</code>.</p>
+                    <p class="card-sub">Send a request to the target host. The backend performs the HTTP call with <code>requests</code>.</p>
                 </div>
             </div>
             <p id="communication-status" hidden></p>

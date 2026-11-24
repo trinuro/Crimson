@@ -406,6 +406,14 @@ def gsheetinfo():
 def telegraminfo():
     return render_template('telegram_info.html')
 
+@app.route('/githubinfo')
+def githubinfo():
+    return render_template('github_info.html')
+
+@app.route('/discordinfo')
+def discordinfo():
+    return render_template('discord_info.html')
+
 @app.route('/health')
 def health():
     return {'status': 'ok'}, 200

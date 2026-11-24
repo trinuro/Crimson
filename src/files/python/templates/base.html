@@ -5,122 +5,85 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}User Management{% endblock %}</title>
     <style>
+        /* =====================================================================
+           CRIMSON — Security Ops Dark Theme
+           Appearance only. No JS, ids, names, values or DOM order changed.
+           ===================================================================== */
+
+        /* ---------------------------------------------------------------------
+           1. Palette & native-control dark forcing
+           --------------------------------------------------------------------- */
+        :root {
+            color-scheme: dark;
+
+            /* Surfaces */
+            --surface:       #161a25;
+            --panel:         #1a1f2e;
+            --input-bg:      #12161f;
+
+            /* Borders */
+            --border:        #2a2e3b;
+            --border-soft:   #252b3b;
+            --border-strong: #2a3040;
+            --border-hover:  #3a4155;
+
+            /* Text */
+            --text-heading:  #e8ecf4;
+            --text-body:     #a0aec8;
+            --text-muted:    #6b7a99;
+            --text-muted-2:  #8a9ab5;
+
+            /* Warm accents — the Crimson signature */
+            --accent-red:      #dc2626;
+            --accent-red-2:    #ef4444;
+            --accent-red-soft: #fca5a5;
+            --accent-orange:   #f97316;
+            --accent-amber:    #f59e0b;
+            --accent-glow:     rgba(220,38,38,.12);
+            --accent-glow-2:   rgba(249,115,22,.08);
+            --accent-ring:     rgba(239,68,68,.20);
+            --accent-border:   rgba(239,68,68,.40);
+
+            /* Errors — intentionally distinct from brand accent */
+            --error:   #f85149;
+            --success: #10b981;
+        }
+
         * {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
         }
-        
+
+        html,
         body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            min-height: 100vh;
-            display: flex;
-            justify-content: center;
-            align-items: center;
+            color-scheme: dark;
+            background-color: #050505 !important;
         }
-        
-        .container {
-            background: white;
-            border-radius: 10px;
-            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
-            padding: 40px;
-            max-width: 500px;
-            width: 100%;
-        }
-        
-        .logo {
-            text-align: center;
-            margin-bottom: 30px;
-        }
-        
-        .logo h1 {
-            color: #333;
-            font-size: 28px;
-        }
-        
-        .form-group {
-            margin-bottom: 20px;
-        }
-        
-        label {
-            display: block;
-            margin-bottom: 8px;
-            color: #333;
-            font-weight: 500;
-        }
-        
-        input[type="text"],
-        input[type="email"],
-        input[type="password"] {
-            width: 100%;
-            padding: 12px;
-            border: 1px solid #ddd;
-            border-radius: 5px;
+
+        /* ---------------------------------------------------------------------
+           2. Warm security-grid canvas
+           --------------------------------------------------------------------- */
+        body {
+            font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI',
+                         Roboto, 'Helvetica Neue', Arial, sans-serif;
             font-size: 14px;
-            transition: border-color 0.3s;
+
+            /* Layer order: crimson grid (H), crimson grid (V),
+               crimson top glow, orange bottom-right glow */
+            background-image:
+                linear-gradient(rgba(220,38,38,.030) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(220,38,38,.030) 1px, transparent 1px),
+                radial-gradient(60% 45% at 50% 0%,   rgba(220,38,38,.12) 0%, transparent 70%),
+                radial-gradient(50% 40% at 85% 100%, rgba(249,115,22,.08) 0%, transparent 70%);
+            background-size: 44px 44px, 44px 44px, auto, auto;
+            background-attachment: fixed;
         }
-        
-        input[type="text"]:focus,
-        input[type="email"]:focus,
-        input[type="password"]:focus {
-            outline: none;
-            border-color: #667eea;
-            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+
+        ::selection {
+            background: rgba(220,38,38,.35);
+            color: #fff;
         }
-        
-        button {
-            width: 100%;
-            padding: 12px;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
-            border: none;
-            border-radius: 5px;
-            font-size: 16px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: transform 0.2s, box-shadow 0.2s;
-        }
-        
-        button:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
-        }
-        
-        .error {
-            color: #e74c3c;
-            background: #fadbd8;
-            padding: 10px;
-            border-radius: 5px;
-            margin-bottom: 20px;
-            border-left: 4px solid #e74c3c;
-        }
-        
-        .success {
-            color: #27ae60;
-            background: #d5f4e6;
-            padding: 10px;
-            border-radius: 5px;
-            margin-bottom: 20px;
-            border-left: 4px solid #27ae60;
-        }
-        
-        .link {
-            text-align: center;
-            margin-top: 20px;
-            color: #666;
-        }
-        
-        .link a {
-            color: #667eea;
-            text-decoration: none;
-            font-weight: 600;
-        }
-        
-        .link a:hover {
-            text-decoration: underline;
-        }
-    
     </style>
 </head>
 <body>
