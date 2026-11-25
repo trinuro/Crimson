@@ -70,6 +70,14 @@ def read_previous_logs(limit=100):
     # Return newest entries first
     return logs[-limit:][::-1]
 
+# Lambda function to tell server how to sort DNS messages
+# Dumb sort
+def by_first_char(item):
+    current_index = item["message"][0]
+    current_time = item["timestamp"]
+    return (current_index, current_time)
+
+
 # Helper function to broadcast events
 def flush_buffer():
     with buffer_lock:
@@ -78,10 +86,33 @@ def flush_buffer():
         # copy the buffer and empty it
         batch = message_buffer.copy()
         message_buffer.clear()
+    
+    batch.sort(key=by_first_char)
+    # lookup_table = "0123456789abcdef"
+    # epoch = 0
+    # batch_copy = batch.copy()
+    for position, event in enumerate(batch):
+        current_index = event["message"][0]
+        if position < len(batch) - 1: 
+            # next_event = batch[position+1]
+            # next_index = next_event["message"][0]
+            # if(current_index == next_index):
+            #     batch.remove(next_event)
+            #     batch.append(next_event)
+            while True:
+                next_event = batch[position+1]
+                next_index = next_event["message"][0]
+                if(current_index == next_index):
+                    batch.remove(next_event)
+                    batch.append(next_event)
+                else:
+                    break
+
 
     all_messages = []
     for event in batch:
-        all_messages.append(event["message"])
+        all_messages.append(event["message"][1:]) # ignore the first character bcs it is index
+        # all_messages.append(event["message"])
     msg = "".join(all_messages)
     client_ip_host = batch[0]["client"]
 
@@ -202,7 +233,7 @@ class ConfigurableResolver(BaseResolver):
         client_ip, client_port = handler.client_address
 
         event = {
-            "timestamp": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+            "timestamp": datetime.now(),
             "client": f"{client_ip}:{client_port}",
             "qname": str(req.q.qname),
             "qtype": qtype_name,
