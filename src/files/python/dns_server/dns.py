@@ -79,7 +79,6 @@ def flush_buffer():
         batch = message_buffer.copy()
         message_buffer.clear()
 
-    # TODO: Sort the buffer
     all_messages = []
     for event in batch:
         all_messages.append(event["message"])
