@@ -1166,7 +1166,14 @@ def start_dns():
         return jsonify({"message": "Server already running"}), 400
 
     data = request.get_json() or {}
-    port = int(data.get("port", 53))
+    try:
+        port = int(data.get("port", 53))
+        if not (port > 0 and port < 65536):
+            raise Exception("Invalid port range")
+    except TypeError:
+        return jsonify({"error": "Provide a valid number"}), 500
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
     owned_domain = data.get("owned_domain", "badfrog.tech")
 
     try:
@@ -1187,7 +1194,14 @@ def stop_dns():
 @dns_blueprint.route("/api/restart", methods=["POST"])
 def restart_dns():
     data = request.get_json() or {}
-    port = int(data.get("port", server_state["port"]))
+    try:
+        port = int(data.get("port", server_state["port"]))
+        if not (port > 0 and port < 65536):
+            raise Exception("Invalid port range")
+    except TypeError:
+        return jsonify({"error": "Provide a valid number"}), 500
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
     owned_domain = data.get("owned_domain", "badfrog.tech")
 
     stop_dns_server()
