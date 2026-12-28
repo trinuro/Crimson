@@ -40,8 +40,11 @@ After your first login, it is recommended to change your password using the "Cha
 - **Web-Based Interface**: No command line experience required
 - **Extension Build**: Generate PHP extensions with customizable function modifications
 - **Terminal Output**: View build logs and compilation output
+![crimson1.png](./documentation/img/crimson1.png)
 - **DNS Server**: Built-in DNS Server to simplify DNS Exfiltration
+![crimson2.png](./documentation/img/crimson2.png)
 - **Test Apache Server**: Simple Apache PHP Server at `http://localhost` to test DNS extension before transferring the payload to the webserver. 
+![crimson3.png](./documentation/img/crimson3.png)
 
 ## Architecture
 
