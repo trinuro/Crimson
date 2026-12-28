@@ -18,17 +18,12 @@ Perfect for red teamers who need to extend PHP functionality with custom native 
 
 ### Building and Running
 
-1. **Build the Docker image:**
+1. **Build and run the Docker image:**
    ```bash
-   docker build -t crimson:1.0 .
+   docker compose up --build
    ```
 
-2. **Run the container:**
-   ```bash
-   docker run crimson:1.0
-   ```
-
-3. **Access the application:**
+2. **Access the application:**
    Open your web browser and navigate to `http://localhost:5000`
 
 ## Default Credentials
@@ -44,9 +39,9 @@ After your first login, it is recommended to change your password using the "Cha
 
 - **Web-Based Interface**: No command line experience required
 - **Extension Build**: Generate PHP extensions with customizable function modifications
-- **Extension Download**: Download compiled `.so` files for Linux
 - **Terminal Output**: View build logs and compilation output
-- **User Management**: Secure login and password management
+- **DNS Server**: Built-in DNS Server to simplify DNS Exfiltration
+- **Test Apache Server**: Simple Apache PHP Server at `http://localhost` to test DNS extension before transferring the payload to the webserver. 
 
 ## Architecture
 
