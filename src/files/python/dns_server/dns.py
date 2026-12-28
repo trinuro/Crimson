@@ -194,7 +194,8 @@ class ConfigurableResolver(BaseResolver):
             subdomain = qname_lower.split(".")[0] # get the subdomain
             message = ConfigurableResolver.base32_decode(subdomain)
         else:
-            message = "-"
+            #message = "-"
+            message = None
 
         # --- Match custom records ---
         matched_records = self.records_map.get(qname_lower, [])
@@ -232,16 +233,17 @@ class ConfigurableResolver(BaseResolver):
 
         client_ip, client_port = handler.client_address
 
-        event = {
-            "timestamp": datetime.now(),
-            "client": f"{client_ip}:{client_port}",
-            "qname": str(req.q.qname),
-            "qtype": qtype_name,
-            "message": message,
-            "reply_data": reply_data
-        }
+        if message:
+            event = {
+                "timestamp": datetime.now(),
+                "client": f"{client_ip}:{client_port}",
+                "qname": str(req.q.qname),
+                "qtype": qtype_name,
+                "message": message,
+                "reply_data": reply_data
+            }
 
-        message_buffer.append(event)
+            message_buffer.append(event)
 
         return reply
 

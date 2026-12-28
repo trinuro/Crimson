@@ -2,3 +2,4 @@ dns_records.json
 dns_requests.log
 dns_server.html
 __pycache__/
+venv/

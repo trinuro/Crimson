@@ -184,7 +184,7 @@ def generate_extension():
                     extra_functionality_template = 'php_extensions/https/https_silentexfil_call_discord.c'
 
             case _:
-                pass
+                return {'status': 'error', 'output': f'No exfiltration method chosen'}, 400
 
         # if we want to use exfiltration functionality,
         match exfil:
@@ -267,8 +267,7 @@ def generate_extension():
                 )
                 extra_includes = render_template('php_extensions/https/https_base_debug.c', exfil_method = function_required)
             case _:
-                # TODO: Just create a simple extension
-                pass
+                return {'status': 'error', 'output': f'No exfiltration method chosen'}, 400
             
         # TODO: should check if modify functions is set instead.
         buffer = render_template('php_extensions/modify_functions/ext.c', extension_name='crimson', target_function=target_function, other_functionality=extra_functionality, other_includes=extra_includes)
