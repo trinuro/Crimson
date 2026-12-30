@@ -29,6 +29,20 @@ Perfect for red teamers who need to extend PHP functionality with custom native 
 2. **Access the application:**
    Open your web browser and navigate to `http://localhost:5000`
 
+#### Alternative
+One shot setup
+```
+sudo apt-get update
+sudo apt install -y vim git curl
+curl -fsSL https://get.docker.com -o get-docker.sh | sh
+git clone https://github.com/trinuro/Crimson.git
+cd Crimson
+cd src
+sudo docker build -t crimson:1.0 .
+cd ..
+sudo docker compose up
+```
+
 ## Default Credentials
 
 | Field | Value |
