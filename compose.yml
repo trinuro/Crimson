@@ -2,7 +2,7 @@ services:
   crimson:
     build: ./src
     ports:
-      - "53:53/udp"
+      - "53:53/udp" # Update this as per DNS port requirements
       - 80:80
       - 5000:5000
     image: crimson:1.0
