@@ -20,7 +20,10 @@ Perfect for red teamers who need to extend PHP functionality with custom native 
 
 1. **Build and run the Docker image:**
    ```bash
-   docker compose up --build
+   cd src
+   sudo docker build -t crimson:1.0 .
+   cd ..
+   sudo docker compose up
    ```
 
 2. **Access the application:**
